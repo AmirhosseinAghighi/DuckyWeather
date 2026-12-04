@@ -207,6 +207,8 @@ function setTemperatureRange(element, high, low) {
 }
 
 async function fetchCityWeather(city, signal) {
+  const cached = placeStore.cachedWeather(city);
+  if (cached) return cached;
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.search = new URLSearchParams({
     latitude: city.latitude,
@@ -222,6 +224,7 @@ async function fetchCityWeather(city, signal) {
   if (!response.ok) throw new Error("Forecast request failed");
   const data = await response.json();
   if (data.error || !data.current || !data.daily?.time?.length) throw new Error("Forecast unavailable");
+  if (!signal.aborted) placeStore.saveWeather(city, data);
   return data;
 }
 
@@ -282,6 +285,7 @@ async function showCityWeather(city) {
   weatherController = new AbortController();
   const { signal } = weatherController;
   weatherCity = city;
+  placeStore.remember(city);
   const rotateHint = document.getElementById("rotate-hint");
   rotateHint.textContent = "زمین رو بکش و بچرخون";
   rotateHint.lang = "fa";

@@ -35,6 +35,7 @@
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 16h21M17 7l9 9-9 9"/></svg>
       </button>
     </div>
+    <div class="recent-locations" id="recent-locations" role="group" aria-label="شهرهایی که قبلاً دیدی" hidden></div>
     </div>
   </section>
   <button class="back-button" id="back-to-search" type="button" lang="fa" dir="rtl" hidden>
@@ -70,6 +71,10 @@
   <section class="earth" aria-label="کرهٔ زمین">
     <div class="globe">
       <canvas id="globe" tabindex="0" role="img" aria-label="کرهٔ زمین با مرز کشورها" aria-describedby="globe-help"></canvas>
+      <div class="city-markers" id="city-markers"></div>
+      <div class="city-tooltip" id="city-tooltip" hidden>
+        <p></p>
+      </div>
     </div>
     <p class="globe-help" id="globe-help">
       <svg viewBox="0 0 56 48" fill="none" aria-hidden="true"><path d="M5 13C16 1 40 1 51 13M5 6v7h8m38-7v7h-8M23 39l-5-8c-2-4 2-6 4-3l3 4V19c0-4 5-4 5 0v9-3c0-3 5-3 5 0v4-2c0-3 5-3 5 0v3-1c0-3 5-3 5 0v7c0 7-5 10-11 10-5 0-8-3-11-7Z"/></svg>
@@ -80,6 +85,7 @@
   </section>
 </main>
 <script src="geography.js" defer></script>
+<script src="places.js" defer></script>
 <script src="map.js" defer></script>
 <script src="weather.js" defer></script>
 <script src="script.js" defer></script>

@@ -459,3 +459,53 @@ h1 { letter-spacing: normal; line-height: 1.35; }
 @media (max-width: 850px) {
   #headline { font-size: clamp(28px, 7.5vw, 46px); }
 }
+
+.globe { position: relative; }
+.city-markers { position: absolute; inset: 0; pointer-events: none; }
+.city-marker {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.city-marker:hover { background: #a9e6ff26; }
+.city-marker:focus-visible { outline-offset: 0; }
+.city-tooltip {
+  position: absolute;
+  z-index: 5;
+  width: 210px;
+  max-width: calc(100% - 16px);
+  padding: 18px;
+  border: 1px solid #38576f;
+  border-radius: 14px;
+  background: #07182b;
+  text-align: right;
+  font-family: "Vazirmatn", sans-serif;
+}
+.city-tooltip p { margin: 0 0 12px; padding-left: 28px; font-size: 18px; overflow-wrap: anywhere; }
+@media (pointer: coarse) { .city-marker { width: 44px; height: 44px; } }
+
+.city-tooltip { width: max-content; max-width: min(160px, calc(100% - 16px)); padding: 8px 10px; border-radius: 10px; }
+.city-tooltip p { padding: 0; margin: 0; font-size: 14px; }
+
+.recent-locations { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.location-badge {
+  max-width: 100%;
+  padding: 6px 13px;
+  border: 1px solid #536171;
+  border-radius: 999px;
+  background: #18212d;
+  color: #c7cfd9;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease, border-color .15s ease;
+}
+.location-badge:hover, .location-badge:focus-visible { color: #bce8ff; background: #123750; border-color: #83cfff; }
+@media (prefers-reduced-motion: reduce) { .location-badge { transition: none; } }

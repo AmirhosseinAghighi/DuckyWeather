@@ -117,32 +117,119 @@ function createMap(canvas, countries) {
     draw();
   }
 
-  const cities = [
-    { name: "پاریس", longitude: 2.35, latitude: 48.86 },
-    { name: "قاهره", longitude: 31.24, latitude: 30.04 },
-    { name: "لاگوس", longitude: 3.38, latitude: 6.52 },
-    { name: "تهران", longitude: 51.39, latitude: 35.69, featured: true },
-  ];
+  function recentCities() {
+    const history = placeStore.history();
+    return history.length ? history : [
+      { name: "تهران", country: "ایران", longitude: 51.42151, latitude: 35.69439 },
+    ];
+  }
+
+  const markerLayer = document.getElementById("city-markers");
+  const tooltipTemplate = document.getElementById("city-tooltip");
+  const markerButtons = new Map();
+  const markerTooltips = new Map();
+  let interactingWithMarker = false;
+
+  function markerButton(city) {
+    const key = placeStore.locationKey(city);
+    if (!markerButtons.has(key)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "city-marker";
+      button.setAttribute("aria-label", `آب‌وهوای ${city.name}`);
+      const tooltip = tooltipTemplate.cloneNode(true);
+      tooltip.removeAttribute("id");
+      tooltip.removeAttribute("role");
+      tooltip.removeAttribute("aria-labelledby");
+      tooltip.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+      tooltip.querySelector("p").textContent = city.name;
+      const select = () => canvas.dispatchEvent(new CustomEvent("cityselect", { detail: city }));
+      button.addEventListener("click", select);
+      tooltip.addEventListener("pointerenter", () => { interactingWithMarker = true; });
+      tooltip.addEventListener("pointerleave", () => { interactingWithMarker = false; });
+      tooltip.addEventListener("focusin", () => { interactingWithMarker = true; });
+      tooltip.addEventListener("focusout", () => { interactingWithMarker = false; });
+      canvas.parentElement.append(tooltip);
+      markerLayer.append(button);
+      markerButtons.set(key, button);
+      markerTooltips.set(key, tooltip);
+    }
+    return markerButtons.get(key);
+  }
+
+  let cities = recentCities();
+  placeStore.subscribe(() => {
+    cities = recentCities();
+    if (frame) draw();
+  });
 
   function drawCities() {
     const size = canvas.width;
     const radius = size * 0.462;
     const scale = size / canvas.clientWidth;
     const visibleCities = selectedCity
-      ? [...cities.filter((city) => !city.featured), { ...selectedCity, featured: true }]
-      : cities;
-    for (const city of visibleCities) {
+      ? [{ ...selectedCity, featured: true }]
+      : cities.map((city, index) => ({ ...city, featured: index === 0 }));
+    const visibleKeys = new Set();
+    const visibleLabels = new Set();
+    const projectedCities = visibleCities.flatMap(city => {
       const latitude = city.latitude * rad;
       const delta = city.longitude * rad - camera.longitude;
       const facing = Math.sin(camera.latitude) * Math.sin(latitude) +
         Math.cos(camera.latitude) * Math.cos(latitude) * Math.cos(delta);
-      if (facing <= 0) continue;
       const x = Math.sin(delta) * Math.cos(latitude) * camera.zoom;
       const y = (Math.cos(camera.latitude) * Math.sin(latitude) -
         Math.sin(camera.latitude) * Math.cos(latitude) * Math.cos(delta)) * camera.zoom;
-      if (x * x + y * y > .95) continue;
-      const px = size / 2 + x * radius;
-      const py = size / 2 - y * radius;
+      if (facing <= 0 || x * x + y * y > .95) return [];
+      return [{ city, px: size / 2 + x * radius, py: size / 2 - y * radius }];
+    });
+    // Geographic dots never move for collision handling; only labels do.
+    // Reserve every dot before placing labels, including later cities in the list.
+    const occupied = projectedCities.map(({ px, py }) => ({
+      left: px / scale - 14, right: px / scale + 14,
+      top: py / scale - 14, bottom: py / scale + 14,
+    }));
+    const overlaps = (box) => occupied.some(other =>
+      box.left < other.right + 6 && box.right > other.left - 6 &&
+      box.top < other.bottom + 6 && box.bottom > other.top - 6);
+    function findSpace(width, height, left, top) {
+      const limit = canvas.clientWidth;
+      for (let ring = 0; ring <= Math.ceil(limit / 12); ring++) {
+        for (let dx = -ring; dx <= ring; dx++) {
+          for (const dy of ring ? [-ring, ring] : [0]) {
+            const x = Math.max(4, Math.min(limit - width - 4, left + dx * 12));
+            const y = Math.max(4, Math.min(limit - height - 4, top + dy * 12));
+            const box = { left: x, top: y, right: x + width, bottom: y + height };
+            if (!overlaps(box)) return box;
+          }
+        }
+      }
+      return null;
+    }
+    for (const { city, px, py } of projectedCities) {
+      if (!selectedCity) {
+        const button = markerButton(city);
+        button.style.left = `${px / scale}px`;
+        button.style.top = `${py / scale}px`;
+        const tooltip = markerTooltips.get(placeStore.locationKey(city));
+        tooltip.hidden = false;
+        const labelBox = findSpace(tooltip.offsetWidth, tooltip.offsetHeight,
+          px / scale - tooltip.offsetWidth / 2, py / scale - tooltip.offsetHeight - 22);
+        visibleKeys.add(placeStore.locationKey(city));
+        button.hidden = false;
+        if (labelBox) {
+          visibleLabels.add(placeStore.locationKey(city));
+          occupied.push(labelBox);
+          tooltip.style.left = `${labelBox.left}px`;
+          tooltip.style.top = `${labelBox.top}px`;
+          scene.beginPath();
+          scene.moveTo(px, py);
+          scene.lineTo((labelBox.left + tooltip.offsetWidth / 2) * scale, labelBox.bottom * scale);
+          scene.strokeStyle = "#96d9ff66";
+          scene.lineWidth = scale;
+          scene.stroke();
+        }
+      }
       scene.save();
       scene.fillStyle = "#a9e6ff";
       scene.strokeStyle = "#effcff";
@@ -159,20 +246,17 @@ function createMap(canvas, countries) {
       scene.fillStyle = "#a9e6ff";
       scene.fill();
       scene.stroke();
-      if (city.featured) {
-        scene.textAlign = "left";
-        scene.font = `600 ${16 * scale}px "DM Sans", "Vazirmatn", sans-serif`;
-        const width = scene.measureText(city.name).width + 22 * scale;
-        const left = Math.min(size - width - 12 * scale, px + 2 * scale);
-        const top = py - 41 * scale;
-        scene.fillStyle = "#041127";
-        scene.beginPath();
-        scene.roundRect(left, top, width, 31 * scale, 9 * scale);
-        scene.fill();
-        scene.fillStyle = "#f7f8fc";
-        scene.fillText(city.name, left + 11 * scale, top + 21 * scale);
-      }
       scene.restore();
+    }
+    for (const [key, button] of markerButtons) {
+      button.hidden = !visibleKeys.has(key);
+      markerTooltips.get(key).hidden = !visibleLabels.has(key);
+      if (!visibleCities.some(city => placeStore.locationKey(city) === key)) {
+        button.remove();
+        markerTooltips.get(key).remove();
+        markerTooltips.delete(key);
+        markerButtons.delete(key);
+      }
     }
   }
 
@@ -303,6 +387,7 @@ function createMap(canvas, countries) {
   }
 
   function selectCity(city) {
+    interactingWithMarker = false;
     selected = null;
     selectedCity = city;
     updateTexture(null);
@@ -385,7 +470,7 @@ function createMap(canvas, countries) {
     if (elapsed < 1000 / 30) return;
     lastIdleTime = now;
     // Keep selected locations in view; rotate only the overview.
-    if (drag || animation || selected || selectedCity || now < idleResumeAt) return;
+    if (drag || animation || selected || selectedCity || interactingWithMarker || now < idleResumeAt) return;
     camera.longitude -= Math.min(elapsed, 100) * rad * 0.9 / 1000;
     camera.longitude %= fullTurn;
     draw();

@@ -226,3 +226,33 @@ document.addEventListener("pointerdown", (event) => {
 window.addEventListener("resize", () => {
   if (!resultsPanel.hidden) openResults();
 });
+
+document.getElementById("globe").addEventListener("cityselect", (event) => {
+  closeResults();
+  showCityWeather(event.detail);
+});
+
+const recentLocations = document.getElementById("recent-locations");
+
+function renderRecentLocations() {
+  const cities = placeStore.history();
+  recentLocations.replaceChildren();
+  recentLocations.hidden = cities.length === 0;
+  for (const city of cities) {
+    const badge = document.createElement("button");
+    badge.type = "button";
+    badge.className = "location-badge";
+    badge.textContent = city.name;
+    badge.dir = "auto";
+    badge.title = [city.name, city.admin1, city.country].filter(Boolean).join("، ");
+    badge.setAttribute("aria-label", `دیدن آب‌وهوای ${city.name}`);
+    badge.addEventListener("click", () => {
+      closeResults();
+      showCityWeather(city);
+    });
+    recentLocations.append(badge);
+  }
+}
+
+placeStore.subscribe(renderRecentLocations);
+renderRecentLocations();
