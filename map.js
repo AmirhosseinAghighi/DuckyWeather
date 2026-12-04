@@ -12,6 +12,7 @@ function createMap(canvas, countries) {
   let camera = { ...overview };
   let animation = 0;
   let selected = null;
+  let selectedCity = null;
 
   // Paint an equirectangular texture once. Update only the selected outline on change.
   const texture = document.createElement("canvas");
@@ -127,7 +128,10 @@ function createMap(canvas, countries) {
     const size = canvas.width;
     const radius = size * 0.462;
     const scale = size / canvas.clientWidth;
-    for (const city of cities) {
+    const visibleCities = selectedCity
+      ? [...cities.filter((city) => !city.featured), { ...selectedCity, featured: true }]
+      : cities;
+    for (const city of visibleCities) {
       const latitude = city.latitude * rad;
       const delta = city.longitude * rad - camera.longitude;
       const facing = Math.sin(camera.latitude) * Math.sin(latitude) +
@@ -156,7 +160,7 @@ function createMap(canvas, countries) {
       scene.fill();
       scene.stroke();
       if (city.featured) {
-        scene.font = `600 ${16 * scale}px "DM Sans", sans-serif`;
+        scene.font = `600 ${16 * scale}px "DM Sans", "Vazirmatn", sans-serif`;
         const width = scene.measureText(city.name).width + 22 * scale;
         const left = Math.min(size - width - 12 * scale, px + 2 * scale);
         const top = py - 41 * scale;
@@ -282,6 +286,7 @@ function createMap(canvas, countries) {
 
   function selectCountry(country) {
     selected = country;
+    selectedCity = null;
     updateTexture(selected);
     canvas.setAttribute(
       "aria-label",
@@ -290,6 +295,14 @@ function createMap(canvas, countries) {
         : "Globe showing country boundaries",
     );
     focus(selected ? countryView(selected) : overview);
+  }
+
+  function selectCity(city) {
+    selected = null;
+    selectedCity = city;
+    updateTexture(null);
+    canvas.setAttribute("aria-label", `Globe showing ${city.name}`);
+    focus({ longitude: city.longitude * rad, latitude: city.latitude * rad, zoom: 1 });
   }
 
   function replayFocus() {
@@ -355,9 +368,9 @@ function createMap(canvas, countries) {
   updateTexture(null);
   resize();
   new ResizeObserver(resize).observe(canvas);
-  document.fonts.ready.then(draw);
+  Promise.all([document.fonts.ready, document.fonts.load('600 16px "Vazirmatn"', "تهران")]).then(draw);
 
-  return { selectCountry, replayFocus };
+  return { selectCountry, selectCity, replayFocus };
 }
 
 const countries = getGeography().map(

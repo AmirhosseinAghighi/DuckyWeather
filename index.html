@@ -7,6 +7,9 @@
 <title>Ducky Weather</title>
 <link rel="icon" href="weather.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,7 +23,13 @@
     <div class="search" role="search">
       <svg class="search-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9.5"/><path d="m21 21 8 8"/></svg>
       <label class="visually-hidden" for="city">Search for a city</label>
-      <input id="city" type="search" placeholder="Search for a city" autocomplete="off" spellcheck="false">
+      <input id="city" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-results" placeholder="Search for a city" autocomplete="off" spellcheck="false" dir="auto">
+      <div class="search-results" id="search-results" hidden>
+        <ul id="city-results" role="listbox" aria-label="City suggestions" lang="fa"></ul>
+        <p class="search-message" id="search-message" hidden></p>
+        <a class="search-credit" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo · GeoNames</a>
+      </div>
+      <span class="visually-hidden" id="search-status" role="status" aria-live="polite"></span>
       <button type="button" aria-label="Search city">
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 16h21M17 7l9 9-9 9"/></svg>
       </button>
