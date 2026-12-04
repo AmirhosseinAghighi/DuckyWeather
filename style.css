@@ -509,3 +509,36 @@ h1 { letter-spacing: normal; line-height: 1.35; }
 }
 .location-badge:hover, .location-badge:focus-visible { color: #bce8ff; background: #123750; border-color: #83cfff; }
 @media (prefers-reduced-motion: reduce) { .location-badge { transition: none; } }
+
+.search:has(input[aria-invalid="true"]) { border-color: #f0a5a5; }
+.search:has(input[aria-invalid="true"]) .search-message { color: #f0b8b8; }
+.weather-country-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.weather-cache { font-size: 12px; color: var(--muted); border: 1px solid #38576f; padding: 2px 8px; border-radius: 6px; }
+@media (max-width: 599.98px) {
+  .forecast-days { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .forecast-day {
+    display: grid;
+    grid-template-columns: minmax(50px, 1fr) 34px minmax(72px, 1fr) 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid #31516a;
+    border-radius: 10px;
+    background: #07182b80;
+    text-align: right;
+  }
+  .forecast-day .weather-icon { grid-column: 2; grid-row: 1; width: 34px; margin: 0; }
+  .forecast-day strong { grid-column: 1; grid-row: 1; font-size: 13px; margin: 0; }
+  .forecast-day .day-temperatures { grid-column: 3; grid-row: 1; font-size: 13px; text-align: center; }
+  .forecast-day .rain-chance { grid-column: 4; grid-row: 1; font-size: 12px; margin: 0; text-align: left; }
+}
+
+.weather-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.weather-heading-row h2 { flex: 1; min-width: 0; }
+.temperature-units { display: inline-flex; flex-shrink: 0; padding: 3px; border: 1px solid #38576f; border-radius: 10px; background: #07182b; }
+.temperature-units button { min-height: 32px; padding: 4px 9px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font-family: "DM Sans", sans-serif; font-size: 14px; cursor: pointer; }
+.temperature-units button[aria-pressed="true"] { background: #94d5fa; color: #04172c; }
+.temperature-units button:hover:not(:disabled) { background: #244a63; color: #f7f8fc; }
+.temperature-units button:disabled { opacity: .5; cursor: default; }
+@media (min-width: 851px) and (max-height: 550px) { .temperature-units button { min-height: 26px; padding-block: 2px; } }
+@media (max-width: 600px) { .temperature-units button { min-width: 44px; min-height: 38px; } }

@@ -13,6 +13,28 @@ const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 let weatherController;
 let weatherCity;
 let layoutAnimations = [];
+let displayedWeather = null;
+let temperatureUnit = "celsius";
+try {
+  if (localStorage.getItem("ducky-weather.temperature-unit") === "fahrenheit") temperatureUnit = "fahrenheit";
+} catch {}
+const unitButtons = [...document.querySelectorAll("[data-temperature-unit]")];
+
+function updateUnitButtons() {
+  unitButtons.forEach(button => {
+    button.disabled = !displayedWeather;
+    button.setAttribute("aria-pressed", String(button.dataset.temperatureUnit === temperatureUnit));
+  });
+}
+
+unitButtons.forEach(button => button.addEventListener("click", () => {
+  temperatureUnit = button.dataset.temperatureUnit;
+  try { localStorage.setItem("ducky-weather.temperature-unit", temperatureUnit); } catch {}
+  updateUnitButtons();
+  if (displayedWeather) renderWeather(displayedWeather.data, displayedWeather.fromCache, false);
+}));
+updateUnitButtons();
+
 
 const weatherSectionIds = ["current-weather", "weather-details", "forecast", "weather-source"];
 
@@ -196,11 +218,16 @@ function formatWeatherNumber(value, suffix = "") {
   return Number.isFinite(value) ? `${new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 }).format(value)}${suffix}` : "—";
 }
 
+function formatTemperature(value, suffix = "°") {
+  if (!Number.isFinite(value)) return "—";
+  return formatWeatherNumber(temperatureUnit === "fahrenheit" ? value * 9 / 5 + 32 : value, suffix);
+}
+
 function setTemperatureRange(element, high, low) {
   const values = [high, low].map((value) => {
     const number = document.createElement("bdi");
     number.dir = "ltr";
-    number.textContent = formatWeatherNumber(value, "°");
+    number.textContent = formatTemperature(value);
     return number;
   });
   element.replaceChildren(values[0], document.createTextNode(" / "), values[1]);
@@ -208,7 +235,7 @@ function setTemperatureRange(element, high, low) {
 
 async function fetchCityWeather(city, signal) {
   const cached = placeStore.cachedWeather(city);
-  if (cached) return cached;
+  if (cached) return { data: cached, fromCache: true };
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.search = new URLSearchParams({
     latitude: city.latitude,
@@ -225,19 +252,22 @@ async function fetchCityWeather(city, signal) {
   const data = await response.json();
   if (data.error || !data.current || !data.daily?.time?.length) throw new Error("Forecast unavailable");
   if (!signal.aborted) placeStore.saveWeather(city, data);
-  return data;
+  return { data, fromCache: false };
 }
 
-function renderWeather(data) {
-  (window.weatherEffects ?? window.rainGlass)?.setWeather(data.current);
+function renderWeather(data, fromCache = false, updateEffects = true) {
+  displayedWeather = { data, fromCache };
+  updateUnitButtons();
+  document.getElementById("weather-cache").hidden = !fromCache;
+  if (updateEffects) (window.weatherEffects ?? window.rainGlass)?.setWeather(data.current);
   const current = data.current;
   const daily = data.daily;
   const condition = weatherCondition(current.weather_code, current.is_day !== 0);
-  document.getElementById("temperature").textContent = formatWeatherNumber(current.temperature_2m, "°");
+  document.getElementById("temperature").textContent = formatTemperature(current.temperature_2m);
   document.getElementById("current-icon").innerHTML = weatherIcon(condition.icon);
   document.getElementById("weather-condition").textContent = condition.label;
   document.getElementById("feels-like").textContent = Number.isFinite(current.apparent_temperature)
-    ? `انگار ${formatWeatherNumber(current.apparent_temperature)} درجه‌ست`
+    ? `انگار ${formatTemperature(current.apparent_temperature, "")} درجه‌ست`
     : "دمای حسی مشخص نیست";
   document.getElementById("humidity").textContent = formatWeatherNumber(current.relative_humidity_2m, "٪");
   const wind = document.getElementById("wind");
@@ -251,12 +281,17 @@ function renderWeather(data) {
   setTemperatureRange(document.getElementById("high-low"), daily.temperature_2m_max?.[0], daily.temperature_2m_min?.[0]);
   const days = document.getElementById("forecast-days");
   days.replaceChildren();
+  const localDateParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: data.timezone || "UTC", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const datePart = (type) => localDateParts.find(part => part.type === type).value;
+  const today = `${datePart("year")}-${datePart("month")}-${datePart("day")}`;
   daily.time.slice(0, 7).forEach((date, index) => {
     const weather = weatherCondition(daily.weather_code?.[index]);
     // Daily timestamps are local calendar dates; format them without timezone conversion.
-    const dayName = new Intl.DateTimeFormat("fa-IR", { weekday: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
-    const high = formatWeatherNumber(daily.temperature_2m_max?.[index], "°");
-    const low = formatWeatherNumber(daily.temperature_2m_min?.[index], "°");
+    const dayName = date === today ? "امروز" : new Intl.DateTimeFormat("fa-IR", { weekday: "short", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+    const high = formatTemperature(daily.temperature_2m_max?.[index]);
+    const low = formatTemperature(daily.temperature_2m_min?.[index]);
     const chance = formatWeatherNumber(daily.precipitation_probability_max?.[index], "٪");
     const item = document.createElement("li");
     item.className = "forecast-day";
@@ -274,19 +309,23 @@ function renderWeather(data) {
     item.append(label, temperatures, precipitation);
     days.append(item);
   });
+  const unitName = temperatureUnit === "fahrenheit" ? "فارنهایت" : "سانتی‌گراد";
   const localTime = toPersianDigits(current.time?.split("T")[1]?.slice(0, 5) ?? "");
   document.getElementById("weather-updated").textContent = localTime
-    ? `ساعت محلی ${localTime} · دما به سانتی‌گراد · احتمال بارش به درصد`
-    : "دما به سانتی‌گراد · احتمال بارش به درصد";
+    ? `ساعت محلی ${localTime} · دما به ${unitName} · احتمال بارش به درصد`
+    : `دما به ${unitName} · احتمال بارش به درصد`;
 }
 
 async function showCityWeather(city) {
+  displayedWeather = null;
+  updateUnitButtons();
   (window.weatherEffects ?? window.rainGlass)?.clear();
   weatherController?.abort();
   cancelLayoutAnimations();
   weatherController = new AbortController();
   const { signal } = weatherController;
   weatherCity = city;
+  document.getElementById("weather-cache").hidden = true;
   placeStore.remember(city);
   const rotateHint = document.getElementById("rotate-hint");
   rotateHint.textContent = "زمین رو بکش و بچرخون";
@@ -303,7 +342,7 @@ async function showCityWeather(city) {
   retryWeather.hidden = true;
   document.getElementById("weather-city").textContent = city.name;
   document.getElementById("weather-country").textContent = city.country ?? city.admin1 ?? "";
-  const forecast = fetchCityWeather(city, signal).then(data => ({ data }), error => ({ error }));
+  const forecast = fetchCityWeather(city, signal).then(result => result, error => ({ error }));
   try {
     await enterWeatherView(signal);
     if (signal.aborted) return;
@@ -315,7 +354,7 @@ async function showCityWeather(city) {
     const result = await forecast;
     if (signal.aborted) return;
     if (result.error) throw result.error;
-    renderWeather(result.data);
+    renderWeather(result.data, result.fromCache);
     await pauseReveal(220, signal);
     weatherFeedback.hidden = true;
     for (const id of weatherSectionIds) {

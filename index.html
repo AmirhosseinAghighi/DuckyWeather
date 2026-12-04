@@ -52,8 +52,17 @@
   </button>
   <section class="weather-panel" id="weather-panel" aria-labelledby="weather-city" lang="fa" dir="rtl" hidden>
     <header class="weather-location weather-reveal" id="weather-location">
-      <h2 id="weather-city" tabindex="-1" dir="auto"></h2>
-      <p id="weather-country" dir="auto"></p>
+      <div class="weather-heading-row">
+        <h2 id="weather-city" tabindex="-1" dir="auto"></h2>
+        <div class="temperature-units" role="group" aria-label="واحد دما" dir="ltr">
+          <button type="button" data-temperature-unit="celsius" aria-label="سانتی‌گراد" aria-pressed="true" disabled>°C</button>
+          <button type="button" data-temperature-unit="fahrenheit" aria-label="فارنهایت" aria-pressed="false" disabled>°F</button>
+        </div>
+      </div>
+      <div class="weather-country-row">
+        <p id="weather-country" dir="auto"></p>
+        <span class="weather-cache" id="weather-cache" hidden>اطلاعات ذخیره‌شده</span>
+      </div>
     </header>
     <div class="weather-feedback" id="weather-feedback" role="status">
       <p id="weather-message">داریم وضعیت هوا رو بررسی می‌کنیم…</p>

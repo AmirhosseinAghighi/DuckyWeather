@@ -135,10 +135,19 @@ function uniqueCities(results) {
 async function searchCities(selectFirst = false) {
   cancelSearch();
   const query = cityInput.value.trim();
-  if (query.length < 2 || composing) {
+  if (composing) return;
+  if (query.length < 2) {
     closeResults();
+    cityResults = [];
+    if (selectFirst) {
+      cityInput.setAttribute("aria-invalid", "true");
+      cityInput.setAttribute("aria-describedby", "search-message");
+      showSearchMessage(query ? "حداقل دو حرف از اسم شهر رو بنویس." : "اول اسم یه شهر رو بنویس.");
+    }
     return;
   }
+  cityInput.removeAttribute("aria-invalid");
+  cityInput.removeAttribute("aria-describedby");
   const version = searchVersion;
   searchController = new AbortController();
   cityResults = [];
@@ -156,7 +165,7 @@ async function searchCities(selectFirst = false) {
     if (data.error) throw new Error("City search failed");
     cityResults = uniqueCities(data.results ?? []);
     if (cityResults.length) {
-      if (selectFirst) chooseCity(0);
+      if (selectFirst || cityResults.length === 1) chooseCity(0);
       else renderResults();
     }
     else showSearchMessage("شهری با این اسم پیدا نشد. یه اسم دیگه امتحان کن.");
@@ -169,6 +178,8 @@ async function searchCities(selectFirst = false) {
 }
 
 function scheduleSearch() {
+  cityInput.removeAttribute("aria-invalid");
+  cityInput.removeAttribute("aria-describedby");
   closeResults();
   cityResults = [];
   searchStatus.textContent = "";
