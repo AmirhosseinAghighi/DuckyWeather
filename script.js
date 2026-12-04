@@ -72,11 +72,10 @@ function chooseCity(index) {
   const city = cityResults[index];
   if (!city) return;
   cityInput.value = city.name;
-  map.selectCity(city);
   closeResults();
   cityResults = [];
-  searchStatus.textContent = `Selected ${city.name}.`;
-  cityInput.focus({ preventScroll: true });
+  searchStatus.textContent = `${city.name} انتخاب شد.`;
+  showCityWeather(city);
 }
 
 function renderResults() {
@@ -99,7 +98,7 @@ function renderResults() {
     resultsList.append(option);
   });
   openResults();
-  searchStatus.textContent = `${cityResults.length} cities found. Use the up and down arrow keys, then Enter to select.`;
+  searchStatus.textContent = `${toPersianDigits(cityResults.length)} شهر پیدا شد. با کلیدهای بالا و پایین بینشون جابه‌جا شو و با اینتر انتخاب کن.`;
 }
 
 function uniqueCities(results) {
@@ -133,7 +132,7 @@ function uniqueCities(results) {
   return unique.slice(0, 5);
 }
 
-async function searchCities() {
+async function searchCities(selectFirst = false) {
   cancelSearch();
   const query = cityInput.value.trim();
   if (query.length < 2 || composing) {
@@ -146,7 +145,7 @@ async function searchCities() {
   activeResult = -1;
   cityInput.removeAttribute("aria-activedescendant");
   cityInput.setAttribute("aria-busy", "true");
-  showSearchMessage("Searching cities…");
+  showSearchMessage("داریم شهر رو پیدا می‌کنیم…");
   const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
   url.search = new URLSearchParams({ name: query, count: "5", language: "fa" });
   try {
@@ -156,11 +155,14 @@ async function searchCities() {
     if (version !== searchVersion) return;
     if (data.error) throw new Error("City search failed");
     cityResults = uniqueCities(data.results ?? []);
-    if (cityResults.length) renderResults();
-    else showSearchMessage("No cities found. Try another name.");
+    if (cityResults.length) {
+      if (selectFirst) chooseCity(0);
+      else renderResults();
+    }
+    else showSearchMessage("شهری با این اسم پیدا نشد. یه اسم دیگه امتحان کن.");
   } catch (error) {
     if (error.name === "AbortError" || version !== searchVersion) return;
-    showSearchMessage("Couldn’t load cities. Keep typing or press search to retry.");
+    showSearchMessage("جست‌وجو انجام نشد. دوباره امتحان کن.");
   } finally {
     if (version === searchVersion) cityInput.removeAttribute("aria-busy");
   }
@@ -203,7 +205,7 @@ cityInput.addEventListener("keydown", (event) => {
   } else if (event.key === "Enter") {
     event.preventDefault();
     if (!resultsPanel.hidden && cityResults.length) chooseCity(activeResult < 0 ? 0 : activeResult);
-    else searchCities();
+    else searchCities(true);
   }
 });
 cityInput.addEventListener("focus", () => {
@@ -212,7 +214,8 @@ cityInput.addEventListener("focus", () => {
 searchButton.addEventListener("click", () => {
   cityInput.focus({ preventScroll: true });
   if (activeResult >= 0 && !resultsPanel.hidden) chooseCity(activeResult);
-  else searchCities();
+  else if (!resultsPanel.hidden && cityResults.length) chooseCity(0);
+  else searchCities(true);
 });
 search.addEventListener("focusout", (event) => {
   if (!search.contains(event.relatedTarget)) closeResults();

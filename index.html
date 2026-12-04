@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#020d20">
-<title>Ducky Weather</title>
+<title>Ducky Weather | آب‌وهوا</title>
 <link rel="icon" href="weather.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,41 +15,73 @@
 <body>
 <main class="weather-app">
   <section class="intro" aria-labelledby="headline">
-    <a class="brand" href="./" aria-label="Ducky Weather home">
+    <a class="brand" href="./" aria-label="برگشت به صفحهٔ اصلی داکی ودر" dir="ltr" lang="en">
       <img src="weather.svg" width="192" height="112" alt="">
       <span>Ducky Weather</span>
     </a>
-    <h1 id="headline">Weather at<br>a glance.</h1>
+    <div class="welcome-content">
+    <h1 id="headline">امروز هوا چطوره؟</h1>
     <div class="search" role="search">
       <svg class="search-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9.5"/><path d="m21 21 8 8"/></svg>
-      <label class="visually-hidden" for="city">Search for a city</label>
-      <input id="city" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-results" placeholder="Search for a city" autocomplete="off" spellcheck="false" dir="auto">
-      <div class="search-results" id="search-results" hidden>
-        <ul id="city-results" role="listbox" aria-label="City suggestions" lang="fa"></ul>
+      <label class="visually-hidden" for="city">جست‌وجوی شهر</label>
+      <input id="city" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-results" placeholder="اسم شهر رو بنویس" autocomplete="off" spellcheck="false" dir="auto">
+      <div class="search-results" id="search-results" lang="fa" dir="rtl" hidden>
+        <ul id="city-results" role="listbox" aria-label="شهرهای پیشنهادی" lang="fa"></ul>
         <p class="search-message" id="search-message" hidden></p>
-        <a class="search-credit" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo · GeoNames</a>
+        <a class="search-credit" href="https://open-meteo.com/" target="_blank" rel="noreferrer" dir="ltr" lang="en">Open-Meteo · GeoNames</a>
       </div>
       <span class="visually-hidden" id="search-status" role="status" aria-live="polite"></span>
-      <button type="button" aria-label="Search city">
+      <button type="button" aria-label="جست‌وجوی شهر">
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 16h21M17 7l9 9-9 9"/></svg>
       </button>
     </div>
-    <p class="search-hint">Or explore the globe.</p>
+    </div>
   </section>
-  <section class="earth" aria-label="Explore the Earth">
+  <button class="back-button" id="back-to-search" type="button" lang="fa" dir="rtl" hidden>
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M27 16H5m9-9-9 9 9 9"/></svg>بازگشت
+  </button>
+  <section class="weather-panel" id="weather-panel" aria-labelledby="weather-city" lang="fa" dir="rtl" hidden>
+    <header class="weather-location weather-reveal" id="weather-location">
+      <h2 id="weather-city" tabindex="-1" dir="auto"></h2>
+      <p id="weather-country" dir="auto"></p>
+    </header>
+    <div class="weather-feedback" id="weather-feedback" role="status">
+      <p id="weather-message">داریم وضعیت هوا رو بررسی می‌کنیم…</p>
+      <button class="retry-button" id="retry-weather" type="button" hidden>دوباره امتحان کن</button>
+    </div>
+    <div class="current-weather weather-reveal" id="current-weather" hidden>
+      <p class="temperature" id="temperature"></p>
+      <div class="current-icon" id="current-icon" aria-hidden="true"></div>
+      <div class="condition"><h3 id="weather-condition"></h3><p id="feels-like"></p></div>
+    </div>
+    <dl class="weather-details weather-reveal" id="weather-details" hidden>
+      <div><dt>رطوبت هوا</dt><dd id="humidity"></dd></div>
+      <div><dt>سرعت باد</dt><dd id="wind"></dd></div>
+      <div><dt>بیشترین / کمترین</dt><dd id="high-low"></dd></div>
+    </dl>
+    <section class="forecast weather-reveal" id="forecast" aria-labelledby="forecast-title" hidden>
+      <h3 id="forecast-title">پیش‌بینی ۷ روز آینده</h3>
+      <ol class="forecast-days" id="forecast-days"></ol>
+    </section>
+    <p class="weather-source weather-reveal" id="weather-source" hidden>
+      <span id="weather-updated"></span> · <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">اوپن‌متئو</a>
+    </p>
+  </section>
+  <section class="earth" aria-label="کرهٔ زمین">
     <div class="globe">
-      <canvas id="globe" tabindex="0" role="img" aria-label="Interactive Earth showing country boundaries" aria-describedby="globe-help"></canvas>
+      <canvas id="globe" tabindex="0" role="img" aria-label="کرهٔ زمین با مرز کشورها" aria-describedby="globe-help"></canvas>
     </div>
     <p class="globe-help" id="globe-help">
       <svg viewBox="0 0 56 48" fill="none" aria-hidden="true"><path d="M5 13C16 1 40 1 51 13M5 6v7h8m38-7v7h-8M23 39l-5-8c-2-4 2-6 4-3l3 4V19c0-4 5-4 5 0v9-3c0-3 5-3 5 0v4-2c0-3 5-3 5 0v3-1c0-3 5-3 5 0v7c0 7-5 10-11 10-5 0-8-3-11-7Z"/></svg>
-      <span>Drag to rotate</span>
+      <span id="rotate-hint">زمین رو بکش و بچرخون</span>
       <span class="help-divider" aria-hidden="true"></span>
-      <span class="keyboard-hint">Arrow keys to explore</span>
+      <span class="keyboard-hint">یا با کلیدهای جهت‌نما</span>
     </p>
   </section>
 </main>
 <script src="geography.js" defer></script>
 <script src="map.js" defer></script>
+<script src="weather.js" defer></script>
 <script src="script.js" defer></script>
 </body>
 </html>

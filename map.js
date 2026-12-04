@@ -118,10 +118,10 @@ function createMap(canvas, countries) {
   }
 
   const cities = [
-    { name: "Paris", longitude: 2.35, latitude: 48.86 },
-    { name: "Cairo", longitude: 31.24, latitude: 30.04 },
-    { name: "Lagos", longitude: 3.38, latitude: 6.52 },
-    { name: "Tehran", longitude: 51.39, latitude: 35.69, featured: true },
+    { name: "پاریس", longitude: 2.35, latitude: 48.86 },
+    { name: "قاهره", longitude: 31.24, latitude: 30.04 },
+    { name: "لاگوس", longitude: 3.38, latitude: 6.52 },
+    { name: "تهران", longitude: 51.39, latitude: 35.69, featured: true },
   ];
 
   function drawCities() {
@@ -160,6 +160,7 @@ function createMap(canvas, countries) {
       scene.fill();
       scene.stroke();
       if (city.featured) {
+        scene.textAlign = "left";
         scene.font = `600 ${16 * scale}px "DM Sans", "Vazirmatn", sans-serif`;
         const width = scene.measureText(city.name).width + 22 * scale;
         const left = Math.min(size - width - 12 * scale, px + 2 * scale);
@@ -248,6 +249,7 @@ function createMap(canvas, countries) {
 
   function focus(target) {
     cancelAnimationFrame(animation);
+    animation = 0;
     if (reduceMotion.matches) {
       camera = { ...target };
       draw();
@@ -271,7 +273,10 @@ function createMap(canvas, countries) {
       };
       draw();
       if (progress < 1) animation = requestAnimationFrame(step);
-      else camera = { ...target };
+      else {
+        camera = { ...target };
+        animation = 0;
+      }
     }
     animation = requestAnimationFrame(step);
   }
@@ -291,8 +296,8 @@ function createMap(canvas, countries) {
     canvas.setAttribute(
       "aria-label",
       selected
-        ? `Globe highlighting ${selected.name}`
-        : "Globe showing country boundaries",
+        ? `موقعیت ${selected.name} روی زمین`
+        : "کرهٔ زمین با مرز کشورها",
     );
     focus(selected ? countryView(selected) : overview);
   }
@@ -301,7 +306,7 @@ function createMap(canvas, countries) {
     selected = null;
     selectedCity = city;
     updateTexture(null);
-    canvas.setAttribute("aria-label", `Globe showing ${city.name}`);
+    canvas.setAttribute("aria-label", `موقعیت شهر ${city.name} روی زمین`);
     focus({ longitude: city.longitude * rad, latitude: city.latitude * rad, zoom: 1 });
   }
 
@@ -329,6 +334,7 @@ function createMap(canvas, countries) {
     const y = (event.clientY - bounds.top) / bounds.height - .5;
     if (x * x + y * y > .462 ** 2) return;
     cancelAnimationFrame(animation);
+    animation = 0;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ...camera };
     canvas.setPointerCapture(event.pointerId);
     canvas.classList.add("is-dragging");
@@ -347,6 +353,7 @@ function createMap(canvas, countries) {
   function endDrag(event) {
     if (!drag || drag.id !== event.pointerId) return;
     drag = null;
+    idleResumeAt = performance.now() + 5000;
     canvas.classList.remove("is-dragging");
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
   }
@@ -359,15 +366,46 @@ function createMap(canvas, countries) {
     const direction = directions[event.key];
     if (!direction) return;
     event.preventDefault();
+    idleResumeAt = performance.now() + 5000;
     cancelAnimationFrame(animation);
+    animation = 0;
     camera.longitude += direction[0] * .1;
     camera.latitude = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, camera.latitude + direction[1] * .1));
     scheduleDraw();
   });
 
+  let idleFrame = 0;
+  let lastIdleTime = 0;
+  let idleResumeAt = 0;
+
+  function rotateIdle(now) {
+    idleFrame = requestAnimationFrame(rotateIdle);
+    if (!lastIdleTime) lastIdleTime = now;
+    const elapsed = now - lastIdleTime;
+    if (elapsed < 1000 / 30) return;
+    lastIdleTime = now;
+    // Keep selected locations in view; rotate only the overview.
+    if (drag || animation || selected || selectedCity || now < idleResumeAt) return;
+    camera.longitude -= Math.min(elapsed, 100) * rad * 0.9 / 1000;
+    camera.longitude %= fullTurn;
+    draw();
+  }
+
+  function updateIdleRotation() {
+    cancelAnimationFrame(idleFrame);
+    lastIdleTime = 0;
+    if (!document.hidden && !reduceMotion.matches) {
+      idleFrame = requestAnimationFrame(rotateIdle);
+    }
+  }
+
+  document.addEventListener("visibilitychange", updateIdleRotation);
+  reduceMotion.addEventListener("change", updateIdleRotation);
+
   updateTexture(null);
   resize();
   new ResizeObserver(resize).observe(canvas);
+  updateIdleRotation();
   Promise.all([document.fonts.ready, document.fonts.load('600 16px "Vazirmatn"', "تهران")]).then(draw);
 
   return { selectCountry, selectCity, replayFocus };
