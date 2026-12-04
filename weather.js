@@ -213,7 +213,7 @@ async function fetchCityWeather(city, signal) {
   url.search = new URLSearchParams({
     latitude: city.latitude,
     longitude: city.longitude,
-    current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
+    current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day,precipitation,rain,showers,wind_gusts_10m",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
     timezone: "auto",
     forecast_days: "7",
@@ -229,6 +229,7 @@ async function fetchCityWeather(city, signal) {
 }
 
 function renderWeather(data) {
+  (window.weatherEffects ?? window.rainGlass)?.setWeather(data.current);
   const current = data.current;
   const daily = data.daily;
   const condition = weatherCondition(current.weather_code, current.is_day !== 0);
@@ -280,6 +281,7 @@ function renderWeather(data) {
 }
 
 async function showCityWeather(city) {
+  (window.weatherEffects ?? window.rainGlass)?.clear();
   weatherController?.abort();
   cancelLayoutAnimations();
   weatherController = new AbortController();
@@ -324,6 +326,7 @@ async function showCityWeather(city) {
   } catch (error) {
     if (signal.aborted || error.name === "AbortError") return;
     weatherPanel.setAttribute("aria-busy", "false");
+    (window.weatherEffects ?? window.rainGlass)?.clear();
     weatherMessage.textContent = "اطلاعات هوا نرسید.";
     weatherFeedback.hidden = false;
     weatherFeedback.classList.remove("visually-hidden");
@@ -334,6 +337,7 @@ async function showCityWeather(city) {
 }
 
 function returnToSearch() {
+  (window.weatherEffects ?? window.rainGlass)?.clear();
   weatherController?.abort();
   const brandBefore = brand.getBoundingClientRect();
   const earthBefore = earth.getBoundingClientRect();
