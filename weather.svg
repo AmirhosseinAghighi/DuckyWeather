@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 112" role="img" aria-labelledby="title">
+  <title id="title">Ducky Weather duck inspecting a cloud</title>
+  <defs>
+    <linearGradient id="plumage" x2="100%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop stop-color="#b0e1fc"/>
+      <stop offset="1" stop-color="#66b6ed"/>
+    </linearGradient>
+  </defs>
+  <path d="M142 39a9 9 0 0 1 5-16 13 13 0 0 1 25 3 8 8 0 1 1 4 15h-28q-4 0-6-2Z" fill="#fff3d8" stroke="#102237" stroke-width="2.5"/>
+  <path d="m109 48-10 34" stroke="#102237" stroke-width="9" stroke-linecap="round"/>
+  <path d="m109 48-10 34" stroke="#f6c56a" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="113" cy="31" rx="18" ry="23" transform="rotate(22 113 31)" fill="#78c9fa" fill-opacity=".08" stroke="#102237" stroke-width="8"/>
+  <ellipse cx="113" cy="31" rx="18" ry="23" transform="rotate(22 113 31)" fill="none" stroke="#fff3d8" stroke-width="4"/>
+  <path d="M104 30q3-9 12-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M41 105C20 105 6 94 6 80c9 4 18 2 23-5 5-7 0-12-5-20-9-15-1-35 15-41 19-8 39 1 43 20 2 9-1 16-10 23-8 6-7 13-1 19 6-2 12-6 21-7 11-2 18 1 17 7-1 4-5 6-9 7 4 2 3 6-2 8 2 4-2 7-8 8-7 5-15 6-26 6Z" fill="url(#plumage)" stroke="#102237" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M43 103c5-12 15-22 26-23 7 5 9 13 8 22l-13 1Z" fill="#fff0d4"/>
+  <path d="M76 37c5-5 8-2 13-2 6 0 8 2 7 5-1 4-9 5-15 4l-6-1c-1-2-1-4 1-6Z" fill="#ffc354"/>
+  <path d="M77 46c5 1 10 2 16 0-2 5-7 7-12 6-3-1-4-3-4-6Z" fill="#e99a37"/>
+  <ellipse cx="66" cy="31" rx="4.5" ry="5.3" fill="#102237"/>
+</svg>

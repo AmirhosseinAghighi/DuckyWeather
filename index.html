@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020d20">
+<title>Ducky Weather</title>
+<link rel="icon" href="weather.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="weather-app">
+  <section class="intro" aria-labelledby="headline">
+    <a class="brand" href="./" aria-label="Ducky Weather home">
+      <img src="weather.svg" width="192" height="112" alt="">
+      <span>Ducky Weather</span>
+    </a>
+    <h1 id="headline">Weather at<br>a glance.</h1>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9.5"/><path d="m21 21 8 8"/></svg>
+      <label class="visually-hidden" for="city">Search for a city</label>
+      <input id="city" type="search" placeholder="Search for a city" autocomplete="off" spellcheck="false">
+      <button type="button" aria-label="Search city">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 16h21M17 7l9 9-9 9"/></svg>
+      </button>
+    </div>
+    <p class="search-hint">Or explore the globe.</p>
+  </section>
+  <section class="earth" aria-label="Explore the Earth">
+    <div class="globe">
+      <canvas id="globe" tabindex="0" role="img" aria-label="Interactive Earth showing country boundaries" aria-describedby="globe-help"></canvas>
+    </div>
+    <p class="globe-help" id="globe-help">
+      <svg viewBox="0 0 56 48" fill="none" aria-hidden="true"><path d="M5 13C16 1 40 1 51 13M5 6v7h8m38-7v7h-8M23 39l-5-8c-2-4 2-6 4-3l3 4V19c0-4 5-4 5 0v9-3c0-3 5-3 5 0v4-2c0-3 5-3 5 0v3-1c0-3 5-3 5 0v7c0 7-5 10-11 10-5 0-8-3-11-7Z"/></svg>
+      <span>Drag to rotate</span>
+      <span class="help-divider" aria-hidden="true"></span>
+      <span class="keyboard-hint">Arrow keys to explore</span>
+    </p>
+  </section>
+</main>
+<script src="geography.js" defer></script>
+<script src="map.js" defer></script>
+<script src="script.js" defer></script>
+</body>
+</html>
