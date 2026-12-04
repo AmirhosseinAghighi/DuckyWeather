@@ -1,6 +1,8 @@
 "use strict";
 
+/* Resolve a country identifier for callers that select countries programmatically. */
 function selectCountry(id) {
+  /* Match the requested identifier to the named geography record. */
   const country = countries.find((country) => country.id === id) ?? null;
   map.selectCountry(country);
 }
@@ -19,6 +21,7 @@ let cityResults = [];
 let activeResult = -1;
 let composing = false;
 
+/* Cancel debounce and network work and invalidate responses already in flight. */
 function cancelSearch() {
   clearTimeout(searchTimer);
   searchController?.abort();
@@ -26,6 +29,7 @@ function cancelSearch() {
   cityInput.removeAttribute("aria-busy");
 }
 
+/* Close suggestions and clear their accessible selection state. */
 function closeResults() {
   cancelSearch();
   resultsPanel.hidden = true;
@@ -35,6 +39,7 @@ function closeResults() {
   for (const option of resultsList.children) option.setAttribute("aria-selected", "false");
 }
 
+/* Fit the upward-opening suggestions panel into the space above the input. */
 function openResults() {
   const availableHeight = search.getBoundingClientRect().top - 20;
   resultsPanel.style.setProperty("--results-height", `${Math.max(80, availableHeight)}px`);
@@ -42,6 +47,7 @@ function openResults() {
   cityInput.setAttribute("aria-expanded", "true");
 }
 
+/* Show search feedback in the same panel and announce it to assistive technology. */
 function showSearchMessage(message) {
   resultsList.replaceChildren();
   searchMessage.textContent = message;
@@ -50,6 +56,7 @@ function showSearchMessage(message) {
   openResults();
 }
 
+/* Move the accessible active option while scrolling only the suggestions container. */
 function setActiveResult(index) {
   activeResult = index;
   for (const [position, option] of [...resultsList.children].entries()) {
@@ -68,6 +75,7 @@ function setActiveResult(index) {
   }
 }
 
+/* Commit a suggestion and hand its city metadata to the weather view. */
 function chooseCity(index) {
   const city = cityResults[index];
   if (!city) return;
@@ -78,9 +86,11 @@ function chooseCity(index) {
   showCityWeather(city);
 }
 
+/* Build safe, keyboard-navigable suggestion rows from the current search response. */
 function renderResults() {
   resultsList.replaceChildren();
   searchMessage.hidden = true;
+  /* Create an option whose city name and region distinguish similarly named places. */
   cityResults.forEach((city, index) => {
     const option = document.createElement("li");
     option.id = `city-option-${index}`;
@@ -93,7 +103,9 @@ function renderResults() {
     const location = document.createElement("small");
     location.textContent = [...new Set([city.admin1, city.country].filter(Boolean))].join("، ");
     option.append(name, location);
+    /* Keep input focus while the pointer activates a suggestion. */
     option.addEventListener("pointerdown", (event) => event.preventDefault());
+    /* Commit the city represented by this option's original result index. */
     option.addEventListener("click", () => chooseCity(index));
     resultsList.append(option);
   });
@@ -101,16 +113,20 @@ function renderResults() {
   searchStatus.textContent = `${toPersianDigits(cityResults.length)} شهر پیدا شد. با کلیدهای بالا و پایین بینشون جابه‌جا شو و با اینتر انتخاب کن.`;
 }
 
+/* Merge nearby duplicate place records while preserving distant namesakes. */
 function uniqueCities(results) {
   const unique = [];
   const radians = Math.PI / 180;
+  /* Normalize case, compatibility characters, and Arabic/Persian letter variants for comparison. */
   const normalize = (value) => String(value ?? "").normalize("NFKC").trim().toLocaleLowerCase()
     .replace(/ي/g, "ی").replace(/ك/g, "ک");
+  /* Prefer capitals and administrative centers over neighborhoods when merging matches. */
   const priority = (city) => city.feature_code === "PPLC" ? 3
     : city.feature_code?.startsWith("PPLA") ? 2 : city.feature_code === "PPLX" ? 0 : 1;
 
   for (const city of results) {
     if (typeof city.name !== "string" || !Number.isFinite(city.latitude) || !Number.isFinite(city.longitude)) continue;
+    /* Recognize duplicate IDs or same-region names within the geographic merge radius. */
     const duplicate = unique.findIndex((other) => {
       if (city.id != null && city.id === other.id) return true;
       if (normalize(city.name) !== normalize(other.name) ||
@@ -132,6 +148,7 @@ function uniqueCities(results) {
   return unique.slice(0, 5);
 }
 
+/* Fetch debounced suggestions and ignore canceled or superseded responses. */
 async function searchCities(selectFirst = false) {
   cancelSearch();
   const query = cityInput.value.trim();
@@ -177,6 +194,7 @@ async function searchCities(selectFirst = false) {
   }
 }
 
+/* Reset validation and restart the debounce only for a complete, searchable input. */
 function scheduleSearch() {
   cityInput.removeAttribute("aria-invalid");
   cityInput.removeAttribute("aria-describedby");
@@ -188,14 +206,17 @@ function scheduleSearch() {
 }
 
 cityInput.addEventListener("input", scheduleSearch);
+/* Suppress requests while an input-method editor is assembling a character sequence. */
 cityInput.addEventListener("compositionstart", () => {
   composing = true;
   closeResults();
 });
+/* Resume debounced search after composition produces committed text. */
 cityInput.addEventListener("compositionend", () => {
   composing = false;
   scheduleSearch();
 });
+/* Handle suggestion navigation and submission without replacing editable query text. */
 cityInput.addEventListener("keydown", (event) => {
   if (event.isComposing || composing) return;
   if (event.key === "Escape") {
@@ -219,25 +240,31 @@ cityInput.addEventListener("keydown", (event) => {
     else searchCities(true);
   }
 });
+/* Reopen retained suggestions when the user returns to the input. */
 cityInput.addEventListener("focus", () => {
   if (cityResults.length) renderResults();
 });
+/* Submit an explicit selection or query using the same path as the Enter key. */
 searchButton.addEventListener("click", () => {
   cityInput.focus({ preventScroll: true });
   if (activeResult >= 0 && !resultsPanel.hidden) chooseCity(activeResult);
   else if (!resultsPanel.hidden && cityResults.length) chooseCity(0);
   else searchCities(true);
 });
+/* Dismiss suggestions when keyboard focus leaves the search controls. */
 search.addEventListener("focusout", (event) => {
   if (!search.contains(event.relatedTarget)) closeResults();
 });
+/* Dismiss suggestions after a pointer interaction outside the search area. */
 document.addEventListener("pointerdown", (event) => {
   if (!search.contains(event.target)) closeResults();
 });
+/* Recalculate the upward panel's available space when the viewport changes. */
 window.addEventListener("resize", () => {
   if (!resultsPanel.hidden) openResults();
 });
 
+/* Open weather from globe selection using the same view as search results. */
 document.getElementById("globe").addEventListener("cityselect", (event) => {
   closeResults();
   showCityWeather(event.detail);
@@ -245,6 +272,7 @@ document.getElementById("globe").addEventListener("cityselect", (event) => {
 
 const recentLocations = document.getElementById("recent-locations");
 
+/* Rebuild quick-access badges in saved-history order and hide an empty badge group. */
 function renderRecentLocations() {
   const cities = placeStore.history();
   recentLocations.replaceChildren();
@@ -257,6 +285,7 @@ function renderRecentLocations() {
     badge.dir = "auto";
     badge.title = [city.name, city.admin1, city.country].filter(Boolean).join("، ");
     badge.setAttribute("aria-label", `دیدن آب‌وهوای ${city.name}`);
+    /* Open the badge's saved city through the normal cache-aware weather flow. */
     badge.addEventListener("click", () => {
       closeResults();
       showCityWeather(city);

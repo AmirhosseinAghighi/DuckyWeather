@@ -1,3 +1,4 @@
+/* Load the variable Latin font used by branding and unit controls. */
 @font-face {
   font-family: "DM Sans";
   src: url("fonts/dm-sans.ttf") format("truetype");
@@ -6,6 +7,7 @@
   font-display: swap;
 }
 
+/* Establish the dark palette, Persian-first typography, and shared accent colors. */
 :root {
   color-scheme: dark;
   font-family: "Vazirmatn", "DM Sans", sans-serif;
@@ -15,29 +17,60 @@
   --muted: #a2bfd9;
 }
 
-* { box-sizing: border-box; }
+/* Include padding and borders in component size calculations. */
+* {
+  box-sizing: border-box;
+}
+/* Provide a viewport-height backdrop with light concentrated behind the globe. */
 body {
   margin: 0;
   min-height: 100svh;
-  background: radial-gradient(ellipse at 30% 44%, #072039 0, #020d20 40%, #020a1a 78%);
+  background: radial-gradient(
+    ellipse at 30% 44%,
+    #072039 0,
+    #020d20 40%,
+    #020a1a 78%
+  );
 }
-::selection { color: #020d20; background: var(--ice); }
-button, input { font: inherit; }
-a { color: inherit; }
-:focus-visible { outline: 2px solid var(--ice); outline-offset: 7px; }
+/* Keep selected text readable within the dark palette. */
+::selection {
+  color: #020d20;
+  background: var(--ice);
+}
+/* Make native controls follow the surrounding interface typography. */
+button,
+input {
+  font: inherit;
+}
+/* Let links inherit their contextual text color. */
+a {
+  color: inherit;
+}
+/* Give keyboard users a clearly visible focus indicator. */
+:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 7px;
+}
 
+/* Center the two desktop columns while keeping their geometric placement independent of RTL text. */
 .weather-app {
   width: min(100%, 1680px);
   min-height: 100svh;
   margin-inline: auto;
   padding: clamp(28px, 3vw, 48px) clamp(28px, 5.7vw, 96px);
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr);
   gap: clamp(24px, 3.6vw, 60px);
   align-items: center;
   direction: ltr;
 }
-.intro { padding-bottom: 40px; direction: rtl; text-align: right; }
+/* Set the welcome content's RTL reading direction and spacing. */
+.intro {
+  padding-bottom: 40px;
+  direction: rtl;
+  text-align: right;
+}
+/* Keep the duck and wordmark aligned as a single home link. */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -46,16 +79,22 @@ a { color: inherit; }
   white-space: nowrap;
   font-size: clamp(24px, 2.75vw, 46px);
   font-weight: 700;
-  letter-spacing: -.035em;
+  letter-spacing: -0.035em;
 }
-.brand img { width: clamp(92px, 10.5vw, 176px); height: auto; }
+/* Scale the logo artwork without changing its proportions. */
+.brand img {
+  width: clamp(92px, 10.5vw, 176px);
+  height: auto;
+}
+/* Give the landing question display hierarchy and separation from search. */
 h1 {
   font-size: clamp(56px, 6.65vw, 108px);
   line-height: 1.02;
-  letter-spacing: -.035em;
+  letter-spacing: -0.035em;
   font-weight: 700;
   margin: clamp(48px, 5.4vw, 90px) 0 clamp(36px, 3.9vw, 64px);
 }
+/* Group the search icon, editable query, and submit action into one outlined control. */
 .search {
   display: flex;
   align-items: center;
@@ -65,8 +104,18 @@ h1 {
   border-radius: 18px;
   background: #06162a80;
 }
-.search:focus-within { box-shadow: 0 0 0 3px #96d9ff22; }
-.search-icon { width: 32px; flex: 0 0 32px; stroke: #f7f8fc; stroke-width: 2; }
+/* Emphasize the search group when any of its controls has focus. */
+.search:focus-within {
+  box-shadow: 0 0 0 3px #96d9ff22;
+}
+/* Keep the magnifier from shrinking as the input uses remaining space. */
+.search-icon {
+  width: 32px;
+  flex: 0 0 32px;
+  stroke: #f7f8fc;
+  stroke-width: 2;
+}
+/* Allow the query field to shrink inside flex layout without overflowing. */
 .search input {
   width: 100%;
   min-width: 0;
@@ -78,7 +127,12 @@ h1 {
   caret-color: var(--ice);
   font-size: clamp(18px, 1.7vw, 28px);
 }
-.search input::placeholder { color: var(--muted); opacity: 1; }
+/* Keep the search prompt legible before a query is entered. */
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+/* Give submission a distinct, compact visual target. */
 .search button {
   display: grid;
   place-items: center;
@@ -90,14 +144,39 @@ h1 {
   color: #04172c;
   background: #94d5fa;
   cursor: pointer;
-  transition: background .15s;
+  transition: background 0.15s;
 }
-.search button:hover { background: #c1eaff; }
-.search button:active { background: #72bee9; }
-.search button svg { width: 30px; stroke: currentColor; stroke-width: 2; }
-.search-hint { margin: 26px 3px 0; color: var(--muted); font-size: clamp(18px, 1.7vw, 27px); }
-.earth { min-width: 0; direction: rtl; }
-.globe { width: min(112%, 82svh); margin-inline: auto; }
+/* Confirm pointer hover on the search action. */
+.search button:hover {
+  background: #c1eaff;
+}
+/* Provide pressed feedback while submitting a query. */
+.search button:active {
+  background: #72bee9;
+}
+/* Size the directional icon consistently within its action button. */
+.search button svg {
+  width: 30px;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* Provide muted spacing for optional search helper text. */
+.search-hint {
+  margin: 26px 3px 0;
+  color: var(--muted);
+  font-size: clamp(18px, 1.7vw, 27px);
+}
+/* Allow the globe column to shrink while retaining RTL instructions. */
+.earth {
+  min-width: 0;
+  direction: rtl;
+}
+/* Balance globe size against both container width and viewport height. */
+.globe {
+  width: min(112%, 82svh);
+  margin-inline: auto;
+}
+/* Make the globe square and draggable without triggering browser touch gestures. */
 canvas {
   display: block;
   width: 100%;
@@ -107,7 +186,11 @@ canvas {
   user-select: none;
   border-radius: 50%;
 }
-canvas.is-dragging { cursor: grabbing; }
+/* Indicate that pointer capture is currently rotating the globe. */
+canvas.is-dragging {
+  cursor: grabbing;
+}
+/* Keep globe interaction guidance centered below the canvas. */
 .globe-help {
   display: flex;
   align-items: center;
@@ -117,63 +200,193 @@ canvas.is-dragging { cursor: grabbing; }
   white-space: nowrap;
   font-size: clamp(14px, 1.4vw, 23px);
 }
-.globe-help svg { width: 52px; height: 48px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.help-divider { height: 26px; width: 1px; background: var(--muted); margin-inline: 5px; }
-.keyboard-hint { color: var(--muted); font-size: max(12px, .85em); }
-.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* Make the drag illustration readable beside its instruction. */
+.globe-help svg {
+  width: 52px;
+  height: 48px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Separate pointer and keyboard guidance without another container. */
+.help-divider {
+  height: 26px;
+  width: 1px;
+  background: var(--muted);
+  margin-inline: 5px;
+}
+/* Give keyboard guidance a secondary visual priority. */
+.keyboard-hint {
+  color: var(--muted);
+  font-size: max(12px, 0.85em);
+}
+/* Keep accessible labels available without occupying visual space. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* Keep both desktop columns inside the available viewport height. */
+/* Fit the desktop composition within the available viewport height. */
 @media (min-width: 851px) {
+  /* Reserve viewport-relative vertical padding for the full desktop layout. */
   .weather-app {
     --page-padding: min(3vw, 4svh, 48px);
     height: 100svh;
     padding-block: var(--page-padding);
   }
-  .intro { padding-bottom: min(40px, 4svh); }
-  .brand { font-size: clamp(24px, min(2.75vw, 4.5svh), 46px); }
-  .brand img { width: clamp(92px, min(10.5vw, 16svh), 176px); }
+  /* Reduce welcome-panel spacing when vertical room is limited. */
+  .intro {
+    padding-bottom: min(40px, 4svh);
+  }
+  /* Scale the desktop wordmark against width and height constraints. */
+  .brand {
+    font-size: clamp(24px, min(2.75vw, 4.5svh), 46px);
+  }
+  /* Keep desktop logo artwork proportionate to the available screen height. */
+  .brand img {
+    width: clamp(92px, min(10.5vw, 16svh), 176px);
+  }
+  /* Adapt the landing heading's scale and margins to the desktop viewport. */
   h1 {
     font-size: clamp(40px, min(6.65vw, 11svh), 108px);
     margin-block: min(5.4vw, 8svh, 90px) min(3.9vw, 6svh, 64px);
   }
+  /* Leave vertical room for globe guidance beneath the sphere. */
   .globe {
     width: min(112%, calc(100svh - 2 * var(--page-padding) - 56px));
   }
 }
 
+/* Compress the welcome composition on short desktop displays. */
 @media (min-width: 851px) and (max-height: 650px) {
-  .intro { padding-bottom: 0; }
-  .brand img { width: min(10.5vw, 13svh); }
-  h1 { font-size: min(6.65vw, 10svh); margin-block: 5svh 3.5svh; }
-  .search-hint { margin-top: 16px; }
+  /* Remove extra welcome-panel space on short screens. */
+  .intro {
+    padding-bottom: 0;
+  }
+  /* Keep the duck illustration from dominating a shallow viewport. */
+  .brand img {
+    width: min(10.5vw, 13svh);
+  }
+  /* Reduce heading height and margins together on shallow screens. */
+  h1 {
+    font-size: min(6.65vw, 10svh);
+    margin-block: 5svh 3.5svh;
+  }
+  /* Tighten optional helper spacing for the short desktop layout. */
+  .search-hint {
+    margin-top: 16px;
+  }
 }
 
+/* Switch the home page to a single column on narrower screens. */
 @media (max-width: 850px) {
-  .weather-app { grid-template-columns: 1fr; max-width: 640px; padding: 28px 28px 36px; gap: 16px; }
-  .intro { padding: 0; }
-  .brand { font-size: 28px; gap: 10px; }
-  .brand img { width: 100px; }
-  h1 { margin: 36px 0 28px; font-size: clamp(54px, 10vw, 76px); }
-  .search { padding: 9px 10px 9px 18px; gap: 12px; border-radius: 15px; }
-  .search input { font-size: 20px; }
-  .search-hint { margin-top: 18px; font-size: 18px; }
-  .globe { width: 106%; margin-inline: -3%; }
-  .globe-help { gap: 13px; font-size: 16px; }
-  .globe-help svg { width: 40px; height: 36px; }
+  /* Constrain the stacked layout to a readable mobile content width. */
+  .weather-app {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+    padding: 28px 28px 36px;
+    gap: 16px;
+  }
+  /* Remove desktop-only spacing from the stacked welcome panel. */
+  .intro {
+    padding: 0;
+  }
+  /* Keep the mobile wordmark readable without desktop-scale lettering. */
+  .brand {
+    font-size: 28px;
+    gap: 10px;
+  }
+  /* Size the mobile duck artwork to fit beside the wordmark. */
+  .brand img {
+    width: 100px;
+  }
+  /* Rebalance the landing heading for a narrower text column. */
+  h1 {
+    margin: 36px 0 28px;
+    font-size: clamp(54px, 10vw, 76px);
+  }
+  /* Reduce the search control's internal spacing on mobile. */
+  .search {
+    padding: 9px 10px 9px 18px;
+    gap: 12px;
+    border-radius: 15px;
+  }
+  /* Keep mobile query text readable at input size. */
+  .search input {
+    font-size: 20px;
+  }
+  /* Scale optional helper copy for the stacked layout. */
+  .search-hint {
+    margin-top: 18px;
+    font-size: 18px;
+  }
+  /* Let the globe use the mobile column's width with optical edge adjustment. */
+  .globe {
+    width: 106%;
+    margin-inline: -3%;
+  }
+  /* Reduce the guidance row's spacing beneath a smaller globe. */
+  .globe-help {
+    gap: 13px;
+    font-size: 16px;
+  }
+  /* Scale the gesture illustration for the mobile guidance row. */
+  .globe-help svg {
+    width: 40px;
+    height: 36px;
+  }
 }
+/* Make additional room on the smallest supported phone widths. */
 @media (max-width: 400px) {
-  .weather-app { padding-inline: 20px; }
-  .brand { font-size: 25px; }
-  .brand img { width: 88px; }
-  .globe-help { gap: 10px; font-size: 14px; }
-  .help-divider { margin-inline: 0; }
-  .search button { flex-basis: 46px; height: 44px; }
+  /* Preserve usable content width by reducing the smallest-screen gutters. */
+  .weather-app {
+    padding-inline: 20px;
+  }
+  /* Keep the wordmark on one line on small phones. */
+  .brand {
+    font-size: 25px;
+  }
+  /* Reduce logo artwork alongside the smaller wordmark. */
+  .brand img {
+    width: 88px;
+  }
+  /* Keep globe guidance compact on narrow phones. */
+  .globe-help {
+    gap: 10px;
+    font-size: 14px;
+  }
+  /* Remove redundant divider spacing on narrow phones. */
+  .help-divider {
+    margin-inline: 0;
+  }
+  /* Preserve a usable submit target without squeezing the query field. */
+  .search button {
+    flex-basis: 46px;
+    height: 44px;
+  }
 }
+/* Respect users who request reduced interface motion. */
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  /* Disable incidental transitions when reduced motion is requested. */
+  * {
+    transition: none !important;
+  }
 }
 
-.search { position: relative; }
+/* Anchor the upward-opening suggestions panel to its search control. */
+.search {
+  position: relative;
+}
+/* Overlay suggestions above search without shifting the surrounding layout. */
 .search-results {
   position: absolute;
   z-index: 10;
@@ -190,8 +403,17 @@ canvas.is-dragging { cursor: grabbing; }
   border-radius: 15px;
   background: #07182b;
 }
-.search-results[hidden] { display: none; }
-.search-results ul { list-style: none; margin: 0; padding: 0; }
+/* Ensure a closed suggestion panel cannot intercept input. */
+.search-results[hidden] {
+  display: none;
+}
+/* Remove native list decoration from the accessible suggestion list. */
+.search-results ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Group each suggested name with its distinguishing region information. */
 .city-option {
   display: flex;
   flex-direction: column;
@@ -203,19 +425,66 @@ canvas.is-dragging { cursor: grabbing; }
   text-align: start;
   font-size: 17px;
 }
-.city-option:hover, .city-option[aria-selected="true"] { background: #183b54; }
-.city-option[aria-selected="true"] { box-shadow: inset 0 0 0 1px #96d9ff70; }
-.city-option small { font-size: 13px; color: var(--muted); }
-.search-message { padding: 12px 14px; margin: 0; font-size: 15px; color: var(--muted); }
-.search-credit { display: block; padding: 7px 14px 3px; color: var(--muted); font-size: 12px; text-decoration: none; }
-.search-credit:hover { color: var(--ice); text-decoration: underline; }
+/* Make hovered and keyboard-selected suggestions equally recognizable. */
+.city-option:hover,
+.city-option[aria-selected="true"] {
+  background: #183b54;
+}
+/* Give the active suggestion a defined edge for keyboard navigation. */
+.city-option[aria-selected="true"] {
+  box-shadow: inset 0 0 0 1px #96d9ff70;
+}
+/* Distinguish regional metadata from the suggested city name. */
+.city-option small {
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Give search feedback enough inset space to scan easily. */
+.search-message {
+  padding: 12px 14px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+/* Keep provider attribution subordinate to actionable search results. */
+.search-credit {
+  display: block;
+  padding: 7px 14px 3px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+/* Make the attribution link's hover state apparent. */
+.search-credit:hover {
+  color: var(--ice);
+  text-decoration: underline;
+}
 
 /* Shared elements keep their identity as search becomes a forecast. */
-.weather-app { position: relative; }
-.welcome-content { opacity: 1; transition: opacity .2s ease, filter .2s ease; }
-.is-leaving .welcome-content { opacity: 0; filter: blur(4px); pointer-events: none; }
-[hidden] { display: none !important; }
-.back-button, .retry-button {
+/* Provide a containing block for shared elements during view changes. */
+.weather-app {
+  position: relative;
+}
+/* Prepare the welcome content for its exit transition. */
+.welcome-content {
+  opacity: 1;
+  transition:
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+/* Fade and soften outgoing search content while preventing repeated activation. */
+.is-leaving .welcome-content {
+  opacity: 0;
+  filter: blur(4px);
+  pointer-events: none;
+}
+/* Make the hidden attribute authoritative over component display rules. */
+[hidden] {
+  display: none !important;
+}
+/* Give Back and Retry consistent interactive styling. */
+.back-button,
+.retry-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -228,21 +497,52 @@ canvas.is-dragging { cursor: grabbing; }
   font-size: 17px;
   cursor: pointer;
 }
-.back-button:hover, .retry-button:hover { background: #15334b; }
-.back-button svg { width: 25px; height: 25px; stroke: currentColor; stroke-width: 1.7; }
-.back-button { position: absolute; z-index: 2; }
-.weather-panel { min-width: 0; }
+/* Provide pointer feedback for navigation and recovery actions. */
+.back-button:hover,
+.retry-button:hover {
+  background: #15334b;
+}
+/* Align the Back arrow with its button label. */
+.back-button svg {
+  width: 25px;
+  height: 25px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+/* Keep Back above the animated globe and page content. */
+.back-button {
+  position: absolute;
+  z-index: 2;
+}
+/* Allow weather content to shrink inside its desktop grid column. */
+.weather-panel {
+  min-width: 0;
+}
+/* Emphasize the selected city while allowing unusually long names to wrap. */
 .weather-location h2 {
   margin: 0;
   font-size: clamp(36px, min(4.3vw, 7.5svh), 66px);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
-.weather-location h2, .weather-location p { text-align: right; }
-.weather-location p { margin: 5px 0 0; font-size: clamp(18px, 2.1vw, 28px); color: var(--muted); }
-.weather-location h2:focus { outline: none; }
+/* Keep location names aligned with the RTL forecast content. */
+.weather-location h2,
+.weather-location p {
+  text-align: right;
+}
+/* Distinguish the country from the primary city heading. */
+.weather-location p {
+  margin: 5px 0 0;
+  font-size: clamp(18px, 2.1vw, 28px);
+  color: var(--muted);
+}
+/* Avoid a decorative outline when navigation programmatically focuses the city heading. */
+.weather-location h2:focus {
+  outline: none;
+}
+/* Align the current temperature, weather symbol, and condition description. */
 .current-weather {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
@@ -250,183 +550,641 @@ canvas.is-dragging { cursor: grabbing; }
   gap: clamp(12px, 1.4vw, 24px);
   margin-top: min(28px, 3svh);
 }
-.temperature { margin: 0; font-size: clamp(64px, min(8.5vw, 13svh), 132px); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; }
-.current-icon { width: clamp(70px, 7.6vw, 118px); }
-.weather-icon { display: block; width: 100%; height: auto; overflow: visible; }
-.condition h3 { font-size: clamp(20px, 2.1vw, 32px); line-height: 1.2; margin: 0 0 8px; font-weight: 600; }
-.condition p { font-size: clamp(16px, 1.7vw, 25px); margin: 0; color: var(--muted); }
+/* Make the current temperature the main numeric focus. */
+.temperature {
+  margin: 0;
+  font-size: clamp(64px, min(8.5vw, 13svh), 132px);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+/* Reserve a predictable footprint for the current condition icon. */
+.current-icon {
+  width: clamp(70px, 7.6vw, 118px);
+}
+/* Keep weather SVG artwork proportional without clipping its outer strokes. */
+.weather-icon {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* Present the condition as the primary verbal weather summary. */
+.condition h3 {
+  font-size: clamp(20px, 2.1vw, 32px);
+  line-height: 1.2;
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+/* Make apparent temperature a supporting explanation. */
+.condition p {
+  font-size: clamp(16px, 1.7vw, 25px);
+  margin: 0;
+  color: var(--muted);
+}
+/* Separate the three current-weather measurements with shared horizontal rules. */
 .weather-details {
   display: grid;
-  grid-template-columns: .85fr 1.1fr 1fr;
+  grid-template-columns: 0.85fr 1.1fr 1fr;
   gap: 12px;
   padding-block: min(24px, 3svh);
   margin: min(28px, 3.5svh) 0 min(24px, 3svh);
   border-block: 1px solid #4c708a;
 }
-.weather-details dt { margin-bottom: 7px; color: var(--muted); font-size: clamp(14px, 1.5vw, 22px); }
-.weather-details dd { margin: 0; white-space: nowrap; font-size: clamp(20px, 2.2vw, 32px); font-weight: 600; font-variant-numeric: tabular-nums; }
-.forecast h3 { margin: 0 0 min(20px, 2.5svh); font-size: clamp(20px, 2vw, 29px); font-weight: 600; }
-.forecast-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
-.forecast-day { min-width: 0; text-align: center; font-variant-numeric: tabular-nums; }
-.forecast-day .weather-icon { width: min(100%, 58px); margin: 0 auto 8px; }
-.forecast-day strong { display: block; font-size: clamp(14px, 1.4vw, 20px); font-weight: 600; margin-bottom: 7px; }
-.forecast-day .day-temperatures { display: block; white-space: nowrap; font-size: clamp(12px, 1.15vw, 17px); }
-.forecast-day .day-low { color: var(--muted); }
-.forecast-day .rain-chance { display: block; font-size: 12px; color: var(--ice); margin-top: 6px; }
-.weather-source { margin: min(28px, 3.5svh) 0 0; color: var(--muted); font-size: 12px; }
-.weather-source a { text-underline-offset: 3px; }
-.weather-feedback { color: var(--muted); margin-top: 28px; font-size: 17px; }
-.weather-feedback p { margin: 0 0 16px; }
-.weather-reveal { opacity: 0; filter: blur(3px); transition: opacity .5s ease, filter .5s ease; }
-.weather-reveal.is-visible { opacity: 1; filter: none; }
+/* Distinguish measurement labels from their values. */
+.weather-details dt {
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: clamp(14px, 1.5vw, 22px);
+}
+/* Keep numeric measurements together for quick comparison. */
+.weather-details dd {
+  margin: 0;
+  white-space: nowrap;
+  font-size: clamp(20px, 2.2vw, 32px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* Introduce the daily forecast with a clear section heading. */
+.forecast h3 {
+  margin: 0 0 min(20px, 2.5svh);
+  font-size: clamp(20px, 2vw, 29px);
+  font-weight: 600;
+}
+/* Distribute the seven desktop forecast days evenly. */
+.forecast-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Align daily measurements for easy column-by-column scanning. */
+.forecast-day {
+  min-width: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* Keep daily symbols proportional and separated from their text. */
+.forecast-day .weather-icon {
+  width: min(100%, 58px);
+  margin: 0 auto 8px;
+}
+/* Make each forecast day identifiable before reading its temperatures. */
+.forecast-day strong {
+  display: block;
+  font-size: clamp(14px, 1.4vw, 20px);
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+/* Keep each day's temperature pair together on one line. */
+.forecast-day .day-temperatures {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(12px, 1.15vw, 17px);
+}
+/* Give low-temperature values a secondary text treatment. */
+.forecast-day .day-low {
+  color: var(--muted);
+}
+/* Distinguish precipitation probability with the shared blue accent. */
+.forecast-day .rain-chance {
+  display: block;
+  font-size: 12px;
+  color: var(--ice);
+  margin-top: 6px;
+}
+/* Separate forecast provenance from the weather measurements. */
+.weather-source {
+  margin: min(28px, 3.5svh) 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* Keep source-link underlines clear of the text baseline. */
+.weather-source a {
+  text-underline-offset: 3px;
+}
+/* Set readable spacing for weather-loading and error feedback. */
+.weather-feedback {
+  color: var(--muted);
+  margin-top: 28px;
+  font-size: 17px;
+}
+/* Separate feedback text from its following recovery action. */
+.weather-feedback p {
+  margin: 0 0 16px;
+}
+/* Prepare staged results for an opacity-and-blur entrance without changing geometry. */
+.weather-reveal {
+  opacity: 0;
+  filter: blur(3px);
+  transition:
+    opacity 0.5s ease,
+    filter 0.5s ease;
+}
+/* Bring each revealed weather section into clear focus. */
+.weather-reveal.is-visible {
+  opacity: 1;
+  filter: none;
+}
 
+/* Arrange the forecast view as two desktop columns. */
 @media (min-width: 851px) {
-  .forecast-mode { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-  .forecast-mode .intro { grid-column: auto; grid-row: auto; position: absolute; right: clamp(28px, 5.7vw, 96px); top: var(--page-padding); padding: 0; }
-  .forecast-mode .brand { font-size: clamp(23px, 1.8vw, 30px); gap: 10px; }
-  .forecast-mode .brand img { width: 80px; }
-  .forecast-mode .back-button { right: clamp(28px, 5.7vw, 96px); top: calc(var(--page-padding) + 64px); }
-  .forecast-mode .weather-panel { grid-column: 1; grid-row: 1; align-self: start; margin-top: min(40px, 5svh); }
-  .intro { grid-column: 2; grid-row: 1; }
-  .earth { grid-column: 1; grid-row: 1; }
-  .forecast-mode .earth { grid-column: 2; margin-top: min(100px, 14svh); }
-  .forecast-mode .globe { width: min(110%, calc(100svh - 2 * var(--page-padding) - 180px)); }
-  .forecast-mode .globe-help { margin-top: 8px; }
-  .forecast-mode .keyboard-hint, .forecast-mode .help-divider { display: none; }
+  /* Allocate more width to detailed weather readings than the globe. */
+  .forecast-mode {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  /* Move the brand into its desktop forecast header position. */
+  .forecast-mode .intro {
+    grid-column: auto;
+    grid-row: auto;
+    position: absolute;
+    right: clamp(28px, 5.7vw, 96px);
+    top: var(--page-padding);
+    padding: 0;
+  }
+  /* Reduce branding to navigation scale within the forecast view. */
+  .forecast-mode .brand {
+    font-size: clamp(23px, 1.8vw, 30px);
+    gap: 10px;
+  }
+  /* Keep the forecast header's duck compact. */
+  .forecast-mode .brand img {
+    width: 80px;
+  }
+  /* Position Back beneath the forecast-view brand. */
+  .forecast-mode .back-button {
+    right: clamp(28px, 5.7vw, 96px);
+    top: calc(var(--page-padding) + 64px);
+  }
+  /* Keep forecast readings in the left column with stable vertical alignment. */
+  .forecast-mode .weather-panel {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    margin-top: min(40px, 5svh);
+  }
+  /* Place home-page search in the right desktop column. */
+  .intro {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  /* Place the home-page globe in the left desktop column. */
+  .earth {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* Move the forecast globe right and leave room for the header controls. */
+  .forecast-mode .earth {
+    grid-column: 2;
+    margin-top: min(100px, 14svh);
+  }
+  /* Fit the forecast globe beneath its header and above its guidance. */
+  .forecast-mode .globe {
+    width: min(110%, calc(100svh - 2 * var(--page-padding) - 180px));
+  }
+  /* Separate the forecast globe from its remaining drag instruction. */
+  .forecast-mode .globe-help {
+    margin-top: 8px;
+  }
+  /* Remove secondary keyboard guidance from the denser forecast composition. */
+  .forecast-mode .keyboard-hint,
+  .forecast-mode .help-divider {
+    display: none;
+  }
 }
+/* Compress forecast typography and spacing on shorter desktop screens. */
 @media (min-width: 851px) and (max-height: 650px) {
-  .forecast-mode .brand img { width: 60px; }
-  .forecast-mode .back-button { top: calc(var(--page-padding) + 45px); padding-block: 5px; }
-  .weather-location h2 { font-size: 32px; }
-  .weather-location p { font-size: 17px; }
-  .current-weather { margin-top: 14px; }
-  .current-icon { width: 65px; }
-  .condition h3 { font-size: 20px; }
-  .weather-details { margin-block: 16px; padding-block: 12px; }
-  .forecast-day .weather-icon { width: 40px; }
-  .forecast h3 { margin-bottom: 12px; }
-  .weather-source { margin-top: 16px; }
+  /* Reduce the forecast logo's vertical footprint on short screens. */
+  .forecast-mode .brand img {
+    width: 60px;
+  }
+  /* Bring Back closer to the smaller forecast header. */
+  .forecast-mode .back-button {
+    top: calc(var(--page-padding) + 45px);
+    padding-block: 5px;
+  }
+  /* Keep the city heading inside the short-screen weather budget. */
+  .weather-location h2 {
+    font-size: 32px;
+  }
+  /* Reduce country text alongside the compact city heading. */
+  .weather-location p {
+    font-size: 17px;
+  }
+  /* Tighten spacing before current conditions on short screens. */
+  .current-weather {
+    margin-top: 14px;
+  }
+  /* Shrink the current icon to match the compact reading row. */
+  .current-icon {
+    width: 65px;
+  }
+  /* Keep condition descriptions proportional to smaller current readings. */
+  .condition h3 {
+    font-size: 20px;
+  }
+  /* Reduce measurement-row spacing without removing its grouping rules. */
+  .weather-details {
+    margin-block: 16px;
+    padding-block: 12px;
+  }
+  /* Shrink daily icons to fit the short-screen forecast. */
+  .forecast-day .weather-icon {
+    width: 40px;
+  }
+  /* Tighten the gap between the forecast heading and its days. */
+  .forecast h3 {
+    margin-bottom: 12px;
+  }
+  /* Keep attribution close enough to fit a short viewport. */
+  .weather-source {
+    margin-top: 16px;
+  }
 }
+/* Stack the forecast view for tablet and phone widths. */
 @media (max-width: 850px) {
-  .forecast-mode { gap: 28px; }
-  .forecast-mode .intro { grid-row: 1; }
-  .forecast-mode .brand { font-size: 25px; }
-  .forecast-mode .brand img { width: 80px; }
-  .forecast-mode .back-button { position: static; justify-self: end; grid-row: 2; }
-  .forecast-mode .weather-panel { grid-row: 3; }
-  .forecast-mode .earth { grid-row: 4; }
-  .weather-location h2 { font-size: 40px; }
-  .current-weather { gap: 14px; margin-top: 24px; }
-  .temperature { font-size: clamp(64px, 17vw, 100px); }
-  .current-icon { width: clamp(60px, 16vw, 90px); }
-  .condition h3 { font-size: 21px; }
-  .condition p { font-size: 15px; }
-  .weather-details { margin-block: 24px; padding-block: 18px; }
-  .weather-details dd { font-size: 20px; }
-  .forecast-days { gap: 5px; }
-  .forecast-day strong { font-size: 13px; }
-  .forecast-day .day-temperatures { font-size: 12px; }
-  .forecast-day .rain-chance { font-size: 12px; }
-  .forecast-mode .keyboard-hint, .forecast-mode .help-divider { display: none; }
+  /* Separate the stacked forecast's major sections. */
+  .forecast-mode {
+    gap: 28px;
+  }
+  /* Keep branding first in the mobile forecast reading order. */
+  .forecast-mode .intro {
+    grid-row: 1;
+  }
+  /* Use compact branding in the stacked forecast view. */
+  .forecast-mode .brand {
+    font-size: 25px;
+  }
+  /* Balance the mobile forecast logo with its smaller wordmark. */
+  .forecast-mode .brand img {
+    width: 80px;
+  }
+  /* Put Back in normal flow and align it with the RTL interface. */
+  .forecast-mode .back-button {
+    position: static;
+    justify-self: end;
+    grid-row: 2;
+  }
+  /* Place forecast readings before the globe on mobile. */
+  .forecast-mode .weather-panel {
+    grid-row: 3;
+  }
+  /* Put the mobile globe after the forecast rather than beside it. */
+  .forecast-mode .earth {
+    grid-row: 4;
+  }
+  /* Keep the mobile city name prominent without desktop-scale text. */
+  .weather-location h2 {
+    font-size: 40px;
+  }
+  /* Balance current conditions within the narrow forecast column. */
+  .current-weather {
+    gap: 14px;
+    margin-top: 24px;
+  }
+  /* Scale the main temperature against mobile viewport width. */
+  .temperature {
+    font-size: clamp(64px, 17vw, 100px);
+  }
+  /* Keep the current icon beside the temperature on mobile. */
+  .current-icon {
+    width: clamp(60px, 16vw, 90px);
+  }
+  /* Reduce condition-heading size to fit the narrow reading row. */
+  .condition h3 {
+    font-size: 21px;
+  }
+  /* Keep apparent-temperature text subordinate on mobile. */
+  .condition p {
+    font-size: 15px;
+  }
+  /* Give mobile measurements distinct boundaries and breathing room. */
+  .weather-details {
+    margin-block: 24px;
+    padding-block: 18px;
+  }
+  /* Preserve legibility of current measurement values on phones. */
+  .weather-details dd {
+    font-size: 20px;
+  }
+  /* Reduce daily-column gaps in the stacked layout. */
+  .forecast-days {
+    gap: 5px;
+  }
+  /* Keep day labels readable within narrow daily columns. */
+  .forecast-day strong {
+    font-size: 13px;
+  }
+  /* Size paired daily temperatures for the available mobile width. */
+  .forecast-day .day-temperatures {
+    font-size: 12px;
+  }
+  /* Keep precipitation percentages readable in the mobile forecast. */
+  .forecast-day .rain-chance {
+    font-size: 12px;
+  }
+  /* Show only the essential drag guidance below the forecast globe. */
+  .forecast-mode .keyboard-hint,
+  .forecast-mode .help-divider {
+    display: none;
+  }
 }
+/* Provide a calm alternative to weather-view reveal motion. */
 @media (prefers-reduced-motion: reduce) {
-  .welcome-content, .weather-reveal { transition: none; filter: none; transform: none; }
+  /* Remove spatial and blur transitions from reduced-motion view changes. */
+  .welcome-content,
+  .weather-reveal {
+    transition: none;
+    filter: none;
+    transform: none;
+  }
 }
 
+/* Fit forecast details into especially shallow desktop windows. */
 @media (min-width: 851px) and (max-height: 550px) {
-  .forecast-mode .weather-panel { margin-top: 0; }
-  .weather-location h2 { font-size: 28px; }
-  .weather-location p { font-size: 16px; }
-  .temperature { font-size: 56px; }
-  .current-icon { width: 56px; }
-  .condition h3 { font-size: 18px; }
-  .weather-details { padding-block: 10px; margin-block: 12px; }
-  .weather-details dt { font-size: 14px; margin-bottom: 4px; }
-  .weather-details dd { font-size: 22px; }
-  .forecast h3 { font-size: 18px; margin-bottom: 10px; }
-  .forecast-day .weather-icon { width: 32px; }
-  .forecast-day strong { font-size: 14px; margin-bottom: 5px; }
-  .forecast-day .day-temperatures { font-size: 12px; }
-  .weather-source { margin-top: 12px; }
+  /* Reclaim top space for the shallowest forecast layout. */
+  .forecast-mode .weather-panel {
+    margin-top: 0;
+  }
+  /* Reduce city-heading height in very short desktop windows. */
+  .weather-location h2 {
+    font-size: 28px;
+  }
+  /* Keep country text proportional to the shallow-screen heading. */
+  .weather-location p {
+    font-size: 16px;
+  }
+  /* Reduce the main temperature without changing its numeric emphasis. */
+  .temperature {
+    font-size: 56px;
+  }
+  /* Match the smaller main temperature with a compact icon. */
+  .current-icon {
+    width: 56px;
+  }
+  /* Keep condition text within the shallow-screen reading row. */
+  .condition h3 {
+    font-size: 18px;
+  }
+  /* Compress measurement spacing for the shallowest desktop layout. */
+  .weather-details {
+    padding-block: 10px;
+    margin-block: 12px;
+  }
+  /* Reduce label height within compact measurement cells. */
+  .weather-details dt {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  /* Keep compact measurement values visually stronger than labels. */
+  .weather-details dd {
+    font-size: 22px;
+  }
+  /* Reduce forecast heading space in shallow windows. */
+  .forecast h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  /* Use compact daily icons in the shallow-screen forecast. */
+  .forecast-day .weather-icon {
+    width: 32px;
+  }
+  /* Keep weekday labels distinct at the compact forecast size. */
+  .forecast-day strong {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  /* Fit paired temperatures within the shallow-screen daily columns. */
+  .forecast-day .day-temperatures {
+    font-size: 12px;
+  }
+  /* Keep provenance inside the shallow viewport's remaining space. */
+  .weather-source {
+    margin-top: 12px;
+  }
 }
 
 /* Keep numeric signs and temperature ranges stable inside Persian text. */
-.weather-panel, .search-results, .back-button {
+/* Use Persian typography consistently in results and recovery controls. */
+.weather-panel,
+.search-results,
+.back-button {
   font-family: "Vazirmatn", "DM Sans", sans-serif;
   letter-spacing: normal;
 }
-.weather-panel { text-align: right; }
-.weather-location h2, .temperature { letter-spacing: normal; }
+/* Preserve RTL alignment throughout the weather panel. */
+.weather-panel {
+  text-align: right;
+}
+/* Remove Latin-style letter spacing from Persian location and temperature text. */
+.weather-location h2,
+.temperature {
+  letter-spacing: normal;
+}
+/* Keep signs and degree symbols in a stable numeric reading direction. */
 .temperature {
   direction: ltr;
   unicode-bidi: isolate;
 }
-#high-low, .day-temperatures { direction: rtl; unicode-bidi: isolate; }
-.weather-details .metric-unit { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }
-.forecast-day strong { font-size: clamp(12px, 1vw, 16px); white-space: nowrap; }
-.forecast-day .day-temperatures { font-size: clamp(12px, 1.1vw, 16px); }
-.back-button svg { transform: rotate(180deg); }
+/* Maintain RTL ordering between individually isolated high and low values. */
+#high-low,
+.day-temperatures {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+/* Show wind units below the speed without competing with the main value. */
+.weather-details .metric-unit {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+/* Keep Persian weekday names together as forecast columns narrow. */
+.forecast-day strong {
+  font-size: clamp(12px, 1vw, 16px);
+  white-space: nowrap;
+}
+/* Scale daily temperature pairs without separating their values. */
+.forecast-day .day-temperatures {
+  font-size: clamp(12px, 1.1vw, 16px);
+}
+/* Point Back in the direction expected by RTL navigation. */
+.back-button svg {
+  transform: rotate(180deg);
+}
+/* Tune Persian forecast typography for narrower screens. */
 @media (max-width: 850px) {
-  .condition h3 { font-size: 19px; }
-  .condition p { font-size: 14px; }
-  .weather-details dt { font-size: 13px; }
-  .forecast-days { gap: 3px; }
-  .forecast-day strong { font-size: 12px; }
+  /* Fit Persian condition descriptions beside the mobile weather icon. */
+  .condition h3 {
+    font-size: 19px;
+  }
+  /* Keep the apparent-temperature explanation readable without dominating the row. */
+  .condition p {
+    font-size: 14px;
+  }
+  /* Fit Persian measurement labels within the mobile columns. */
+  .weather-details dt {
+    font-size: 13px;
+  }
+  /* Reduce gaps to preserve useful space for Persian forecast values. */
+  .forecast-days {
+    gap: 3px;
+  }
+  /* Keep Persian weekday labels readable at narrow widths. */
+  .forecast-day strong {
+    font-size: 12px;
+  }
 }
 
+/* Reserve a little extra vertical room on mid-height desktop screens. */
 @media (min-width: 851px) and (min-height: 551px) and (max-height: 800px) {
-  .forecast-mode .weather-panel { margin-top: 4svh; }
-  .weather-details { padding-block: 2svh; margin-block: 2svh; }
-  .weather-source { margin-top: 16px; }
+  /* Raise the forecast panel slightly to avoid transient vertical overflow. */
+  .forecast-mode .weather-panel {
+    margin-top: 4svh;
+  }
+  /* Tighten current measurements to preserve space for all forecast days. */
+  .weather-details {
+    padding-block: 2svh;
+    margin-block: 2svh;
+  }
+  /* Keep provenance within the mid-height viewport budget. */
+  .weather-source {
+    margin-top: 16px;
+  }
 }
 
-#rotate-hint:lang(fa) { font-family: "Vazirmatn", sans-serif; }
+/* Use the Persian face for the globe's localized drag guidance. */
+#rotate-hint:lang(fa) {
+  font-family: "Vazirmatn", sans-serif;
+}
 
 /* RTL home content shares the forecast's right column on desktop. */
-h1 { letter-spacing: normal; line-height: 1.35; }
-.search { padding-inline: 23px 13px; }
-.search input { text-align: right; }
-.search button svg { transform: rotate(180deg); }
-.brand { font-family: "DM Sans", sans-serif; }
+/* Give the Persian landing question natural line height and letter spacing. */
+h1 {
+  letter-spacing: normal;
+  line-height: 1.35;
+}
+/* Place search padding according to RTL inline direction. */
+.search {
+  padding-inline: 23px 13px;
+}
+/* Align entered queries with the Persian search interface. */
+.search input {
+  text-align: right;
+}
+/* Point the submit arrow toward the RTL reading direction. */
+.search button svg {
+  transform: rotate(180deg);
+}
+/* Preserve the Latin wordmark's intended font. */
+.brand {
+  font-family: "DM Sans", sans-serif;
+}
+/* Scale Persian home-page copy for desktop screens. */
 @media (min-width: 851px) {
+  /* Fit the Persian landing question within the desktop text column. */
   h1 {
     font-size: clamp(40px, min(6.2vw, 9.5svh), 100px);
     margin-block: min(50px, 6svh) min(40px, 4.5svh);
   }
-  .search-hint { font-size: clamp(18px, 1.5vw, 24px); }
+  /* Keep optional search helper text proportional to the Persian heading. */
+  .search-hint {
+    font-size: clamp(18px, 1.5vw, 24px);
+  }
 }
+/* Adapt Persian home-page copy and guidance for narrow screens. */
 @media (max-width: 850px) {
-  h1 { font-size: clamp(42px, 9.5vw, 62px); margin-block: 28px 24px; }
-  .search { padding-inline: 18px 10px; }
-  .globe-help { gap: 10px; }
-  .keyboard-hint { font-size: 12px; }
+  /* Balance Persian heading size and margins on mobile. */
+  h1 {
+    font-size: clamp(42px, 9.5vw, 62px);
+    margin-block: 28px 24px;
+  }
+  /* Tighten RTL search padding without reducing its action target. */
+  .search {
+    padding-inline: 18px 10px;
+  }
+  /* Fit pointer and keyboard guidance under the mobile globe. */
+  .globe-help {
+    gap: 10px;
+  }
+  /* Keep secondary keyboard guidance readable in its compact row. */
+  .keyboard-hint {
+    font-size: 12px;
+  }
 }
 
 /* Skeletons and data share a grid cell; reveals never insert a new row. */
-.weather-slot { display: grid; min-width: 0; }
+/* Reserve shared grid space for loading placeholders and real content. */
+.weather-slot {
+  display: grid;
+  min-width: 0;
+}
+/* Overlay skeleton and data in the same slot to prevent insertion jumps. */
 .weather-slot > .weather-reveal,
-.weather-slot > .weather-skeleton { grid-area: 1 / 1; min-width: 0; }
-.weather-skeleton { opacity: 1; transition: opacity .25s ease, visibility 0s; pointer-events: none; }
-.weather-slot.is-ready > .weather-skeleton { opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s .25s; }
+.weather-slot > .weather-skeleton {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+/* Keep loading placeholders visible but noninteractive until data is ready. */
+.weather-skeleton {
+  opacity: 1;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s;
+  pointer-events: none;
+}
+/* Fade completed skeletons without removing their reserved layout space. */
+.weather-slot.is-ready > .weather-skeleton {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
+}
+/* Give text placeholders the proportions of actual text runs. */
 .skeleton-line {
   display: inline-block;
-  height: .65em;
+  height: 0.65em;
   line-height: 1;
   vertical-align: middle;
   border-radius: 4px;
   background: #20435b;
   color: transparent;
 }
+/* Use a quiet pulse to communicate ongoing data retrieval. */
 .weather-skeleton .skeleton-line,
-.weather-skeleton .skeleton-weather-icon { animation: weather-pulse 1.8s ease-in-out infinite; }
-.skeleton-weather-icon { aspect-ratio: 80 / 66; background: #17394f; border-radius: 14px; }
-.weather-skeleton .current-icon { border-radius: 50%; }
+.weather-skeleton .skeleton-weather-icon {
+  animation: weather-pulse 1.8s ease-in-out infinite;
+}
+/* Reserve weather-icon dimensions in the loading forecast. */
+.skeleton-weather-icon {
+  aspect-ratio: 80 / 66;
+  background: #17394f;
+  border-radius: 14px;
+}
+/* Distinguish the current-icon placeholder from the smaller forecast symbols. */
+.weather-skeleton .current-icon {
+  border-radius: 50%;
+}
+/* Stop loading pulses once a section resolves or fails. */
 .weather-slot.is-ready .skeleton-line,
 .weather-slot.is-ready .skeleton-weather-icon,
 .weather-slot.has-error .skeleton-line,
-.weather-slot.has-error .skeleton-weather-icon { animation: none; }
-.weather-slot.has-error .weather-skeleton { opacity: .35; }
-.weather-slot.has-error > .current-weather.weather-skeleton { visibility: hidden; }
+.weather-slot.has-error .skeleton-weather-icon {
+  animation: none;
+}
+/* De-emphasize unfinished measurements when retrieval fails. */
+.weather-slot.has-error .weather-skeleton {
+  opacity: 0.35;
+}
+/* Make room for the error message in the current-weather slot. */
+.weather-slot.has-error > .current-weather.weather-skeleton {
+  visibility: hidden;
+}
+/* Overlay recovery feedback in reserved loading space instead of pushing results down. */
 .weather-feedback.is-error {
   grid-area: 1 / 1;
   z-index: 1;
@@ -438,30 +1196,83 @@ h1 { letter-spacing: normal; line-height: 1.35; }
   font-size: 14px;
   background: #041024;
 }
-.weather-feedback.is-error p { flex: 1; margin: 0; }
-.weather-feedback.is-error button { flex: 0 0 auto; font-size: 14px; }
-@keyframes weather-pulse { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
-@media (max-width: 850px) {
-  .weather-skeleton.weather-source { min-height: 3.2em; }
-  .weather-feedback.is-error { gap: 10px; }
+/* Let the error explanation use the space beside Retry. */
+.weather-feedback.is-error p {
+  flex: 1;
+  margin: 0;
 }
+/* Keep Retry readable without shrinking its action label. */
+.weather-feedback.is-error button {
+  flex: 0 0 auto;
+  font-size: 14px;
+}
+/* Provide a gentle brightness cycle for loading placeholders. */
+/* Keep the pulse's endpoints subdued rather than flashing. */
+/* Make the midpoint visible enough to signal ongoing work. */
+@keyframes weather-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+/* Adapt loading feedback to narrow forecast layouts. */
+@media (max-width: 850px) {
+  /* Reserve room for wrapped mobile provenance before data arrives. */
+  .weather-skeleton.weather-source {
+    min-height: 3.2em;
+  }
+  /* Fit error explanation and recovery controls together on mobile. */
+  .weather-feedback.is-error {
+    gap: 10px;
+  }
+}
+/* Respect reduced motion while preserving loading-state visibility. */
 @media (prefers-reduced-motion: reduce) {
+  /* Keep skeletons still when continuous animation is unwanted. */
   .weather-skeleton .skeleton-line,
-  .weather-skeleton .skeleton-weather-icon { animation: none; }
-  .weather-skeleton { transition: none !important; }
+  .weather-skeleton .skeleton-weather-icon {
+    animation: none;
+  }
+  /* Remove skeleton crossfades for reduced-motion users. */
+  .weather-skeleton {
+    transition: none !important;
+  }
 }
 
 /* Keep the Persian landing question together at every screen size. */
-#headline { white-space: nowrap; }
-@media (min-width: 851px) {
-  #headline { font-size: clamp(30px, min(3.8vw, 9.5svh), 64px); }
+/* Keep the landing question on one line. */
+#headline {
+  white-space: nowrap;
 }
+/* Constrain the one-line landing question on desktop. */
+@media (min-width: 851px) {
+  /* Reduce heading size enough to fit the desktop search column. */
+  #headline {
+    font-size: clamp(30px, min(3.8vw, 9.5svh), 64px);
+  }
+}
+/* Constrain the one-line landing question on phones. */
 @media (max-width: 850px) {
-  #headline { font-size: clamp(28px, 7.5vw, 46px); }
+  /* Scale the heading to avoid horizontal overflow on narrow devices. */
+  #headline {
+    font-size: clamp(28px, 7.5vw, 46px);
+  }
 }
 
-.globe { position: relative; }
-.city-markers { position: absolute; inset: 0; pointer-events: none; }
+/* Anchor projected marker controls and labels to the globe. */
+.globe {
+  position: relative;
+}
+/* Allow marker hit targets without blocking globe dragging elsewhere. */
+.city-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Give each geographic dot an accessible pointer target centered on its coordinates. */
 .city-marker {
   position: absolute;
   width: 36px;
@@ -474,8 +1285,15 @@ h1 { letter-spacing: normal; line-height: 1.35; }
   cursor: pointer;
   pointer-events: auto;
 }
-.city-marker:hover { background: #a9e6ff26; }
-.city-marker:focus-visible { outline-offset: 0; }
+/* Provide subtle feedback when a geographic dot is hovered. */
+.city-marker:hover {
+  background: #a9e6ff26;
+}
+/* Keep keyboard focus close to the marker's actual hit target. */
+.city-marker:focus-visible {
+  outline-offset: 0;
+}
+/* Keep city labels readable above the map without affecting page flow. */
 .city-tooltip {
   position: absolute;
   z-index: 5;
@@ -488,13 +1306,44 @@ h1 { letter-spacing: normal; line-height: 1.35; }
   text-align: right;
   font-family: "Vazirmatn", sans-serif;
 }
-.city-tooltip p { margin: 0 0 12px; padding-left: 28px; font-size: 18px; overflow-wrap: anywhere; }
-@media (pointer: coarse) { .city-marker { width: 44px; height: 44px; } }
+/* Allow long location names to wrap inside their labels. */
+.city-tooltip p {
+  margin: 0 0 12px;
+  padding-left: 28px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+/* Make geographic hit targets easier to acquire on touch screens. */
+/* Increase marker hit area for coarse pointers. */
+@media (pointer: coarse) {
+  .city-marker {
+    width: 44px;
+    height: 44px;
+  }
+}
 
-.city-tooltip { width: max-content; max-width: min(160px, calc(100% - 16px)); padding: 8px 10px; border-radius: 10px; }
-.city-tooltip p { padding: 0; margin: 0; font-size: 14px; }
+/* Keep automatically displayed city labels compact around nearby locations. */
+.city-tooltip {
+  width: max-content;
+  max-width: min(160px, calc(100% - 16px));
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+/* Remove unused label insets so name-only tooltips stay compact. */
+.city-tooltip p {
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+}
 
-.recent-locations { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+/* Wrap recent-location shortcuts beneath search without forcing overflow. */
+.recent-locations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+/* Give saved locations a muted, bordered badge treatment. */
 .location-badge {
   max-width: 100%;
   padding: 6px 13px;
@@ -505,17 +1354,58 @@ h1 { letter-spacing: normal; line-height: 1.35; }
   font-size: 14px;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: color .15s ease, background .15s ease, border-color .15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
-.location-badge:hover, .location-badge:focus-visible { color: #bce8ff; background: #123750; border-color: #83cfff; }
-@media (prefers-reduced-motion: reduce) { .location-badge { transition: none; } }
+/* Use the blue accent to identify hovered or keyboard-focused saved locations. */
+.location-badge:hover,
+.location-badge:focus-visible {
+  color: #bce8ff;
+  background: #123750;
+  border-color: #83cfff;
+}
+/* Avoid decorative badge transitions for reduced-motion users. */
+/* Keep badge state changes immediate when reduced motion is requested. */
+@media (prefers-reduced-motion: reduce) {
+  .location-badge {
+    transition: none;
+  }
+}
 
-.search:has(input[aria-invalid="true"]) { border-color: #f0a5a5; }
-.search:has(input[aria-invalid="true"]) .search-message { color: #f0b8b8; }
-.weather-country-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
-.weather-cache { font-size: 12px; color: var(--muted); border: 1px solid #38576f; padding: 2px 8px; border-radius: 6px; }
+/* Identify search validation errors at the grouped control boundary. */
+.search:has(input[aria-invalid="true"]) {
+  border-color: #f0a5a5;
+}
+/* Make validation feedback readable against the dark suggestions panel. */
+.search:has(input[aria-invalid="true"]) .search-message {
+  color: #f0b8b8;
+}
+/* Share a row between the country name and optional cache provenance. */
+.weather-country-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+/* Make cached-data provenance visible without competing with the city name. */
+.weather-cache {
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid #38576f;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+/* Replace narrow daily columns with vertical forecast cards below 600 pixels. */
 @media (max-width: 599.98px) {
-  .forecast-days { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* Stack daily forecast cards instead of squeezing seven columns onto a phone. */
+  .forecast-days {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  /* Group each mobile day's name, symbol, temperatures, and rain probability. */
   .forecast-day {
     display: grid;
     grid-template-columns: minmax(50px, 1fr) 34px minmax(72px, 1fr) 40px;
@@ -527,18 +1417,98 @@ h1 { letter-spacing: normal; line-height: 1.35; }
     background: #07182b80;
     text-align: right;
   }
-  .forecast-day .weather-icon { grid-column: 2; grid-row: 1; width: 34px; margin: 0; }
-  .forecast-day strong { grid-column: 1; grid-row: 1; font-size: 13px; margin: 0; }
-  .forecast-day .day-temperatures { grid-column: 3; grid-row: 1; font-size: 13px; text-align: center; }
-  .forecast-day .rain-chance { grid-column: 4; grid-row: 1; font-size: 12px; margin: 0; text-align: left; }
+  /* Place each mobile weather symbol beside its day label. */
+  .forecast-day .weather-icon {
+    grid-column: 2;
+    grid-row: 1;
+    width: 34px;
+    margin: 0;
+  }
+  /* Put the day name first in the RTL card reading order. */
+  .forecast-day strong {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 13px;
+    margin: 0;
+  }
+  /* Keep the temperature pair centered within its mobile card column. */
+  .forecast-day .day-temperatures {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 13px;
+    text-align: center;
+  }
+  /* Align rain probability at the opposite edge for quick scanning. */
+  .forecast-day .rain-chance {
+    grid-column: 4;
+    grid-row: 1;
+    font-size: 12px;
+    margin: 0;
+    text-align: left;
+  }
 }
 
-.weather-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.weather-heading-row h2 { flex: 1; min-width: 0; }
-.temperature-units { display: inline-flex; flex-shrink: 0; padding: 3px; border: 1px solid #38576f; border-radius: 10px; background: #07182b; }
-.temperature-units button { min-height: 32px; padding: 4px 9px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font-family: "DM Sans", sans-serif; font-size: 14px; cursor: pointer; }
-.temperature-units button[aria-pressed="true"] { background: #94d5fa; color: #04172c; }
-.temperature-units button:hover:not(:disabled) { background: #244a63; color: #f7f8fc; }
-.temperature-units button:disabled { opacity: .5; cursor: default; }
-@media (min-width: 851px) and (max-height: 550px) { .temperature-units button { min-height: 26px; padding-block: 2px; } }
-@media (max-width: 600px) { .temperature-units button { min-width: 44px; min-height: 38px; } }
+/* Keep the city heading and temperature-scale controls on one row. */
+.weather-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* Allow long city names to wrap without squeezing the unit control. */
+.weather-heading-row h2 {
+  flex: 1;
+  min-width: 0;
+}
+/* Group the two temperature scales into one compact segmented control. */
+.temperature-units {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1px solid #38576f;
+  border-radius: 10px;
+  background: #07182b;
+}
+/* Give each temperature option a consistent pointer and keyboard target. */
+.temperature-units button {
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+/* Make the chosen temperature scale visually explicit. */
+.temperature-units button[aria-pressed="true"] {
+  background: #94d5fa;
+  color: #04172c;
+}
+/* Provide hover feedback only for temperature options that can be used. */
+.temperature-units button:hover:not(:disabled) {
+  background: #244a63;
+  color: #f7f8fc;
+}
+/* Explain unavailable unit controls visually while forecast data is pending. */
+.temperature-units button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* Fit temperature controls within shallow desktop headings. */
+/* Reduce unit-control height alongside compact city headings. */
+@media (min-width: 851px) and (max-height: 550px) {
+  .temperature-units button {
+    min-height: 26px;
+    padding-block: 2px;
+  }
+}
+/* Preserve usable temperature-switch targets on phones. */
+/* Keep each mobile unit option large enough for touch selection. */
+@media (max-width: 600px) {
+  .temperature-units button {
+    min-width: 44px;
+    min-height: 38px;
+  }
+}

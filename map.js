@@ -1,5 +1,6 @@
 "use strict";
 
+/* Own the globe's rendering, geographic selection, and direct-manipulation state. */
 function createMap(canvas, countries) {
   const scene = canvas.getContext("2d");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -29,6 +30,7 @@ function createMap(canvas, countries) {
   let frame;
   let samples;
 
+  /* Convert geographic polygon rings into paths on the flat map texture. */
   function traceCountry(context, country) {
     context.beginPath();
     for (const ring of country.rings) {
@@ -45,8 +47,10 @@ function createMap(canvas, countries) {
   mapContext.fillStyle = ocean;
   mapContext.fillRect(0, 0, mapWidth, mapHeight);
   for (const country of countries) {
+    /* Treat a country as small only when every ring stays near its center. */
     country.small = country.rings.every((ring) =>
       ring.every(
+        /* Compare longitude and latitude against their corresponding center coordinates. */
         (coordinate, i) =>
           Math.abs(
             coordinate - (i % 2 === 0 ? country.longitude : country.latitude),
@@ -64,6 +68,7 @@ function createMap(canvas, countries) {
     mapContext.stroke();
   }
 
+  /* Rebuild the selected outline over the reusable base map and refresh sampled pixels. */
   function updateTexture(country) {
     textureContext.drawImage(mapContext.canvas, 0, 0);
     if (country) {
@@ -77,6 +82,7 @@ function createMap(canvas, countries) {
     pixels = textureContext.getImageData(0, 0, mapWidth, mapHeight).data;
   }
 
+  /* Recompute projection samples only when the raster size changes, with a rendering-cost cap. */
   function resize() {
     const size = Math.min(
       900,
@@ -117,6 +123,7 @@ function createMap(canvas, countries) {
     draw();
   }
 
+  /* Populate overview markers from history, using Tehran when no locations are saved. */
   function recentCities() {
     const history = placeStore.history();
     return history.length ? history : [
@@ -130,6 +137,7 @@ function createMap(canvas, countries) {
   const markerTooltips = new Map();
   let interactingWithMarker = false;
 
+  /* Reuse accessible hit targets and labels for each coordinate-keyed city. */
   function markerButton(city) {
     const key = placeStore.locationKey(city);
     if (!markerButtons.has(key)) {
@@ -141,13 +149,19 @@ function createMap(canvas, countries) {
       tooltip.removeAttribute("id");
       tooltip.removeAttribute("role");
       tooltip.removeAttribute("aria-labelledby");
+      /* Avoid duplicate DOM IDs when cloning the tooltip template. */
       tooltip.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
       tooltip.querySelector("p").textContent = city.name;
+      /* Bridge marker activation to the weather interface without coupling the renderer to it. */
       const select = () => canvas.dispatchEvent(new CustomEvent("cityselect", { detail: city }));
       button.addEventListener("click", select);
+      /* Pause idle movement while the pointer is interacting with a city label. */
       tooltip.addEventListener("pointerenter", () => { interactingWithMarker = true; });
+      /* Release the pointer-interaction pause after leaving a label. */
       tooltip.addEventListener("pointerleave", () => { interactingWithMarker = false; });
+      /* Keep the globe still while a label has keyboard focus. */
       tooltip.addEventListener("focusin", () => { interactingWithMarker = true; });
+      /* Release the keyboard-interaction pause when focus leaves the label. */
       tooltip.addEventListener("focusout", () => { interactingWithMarker = false; });
       canvas.parentElement.append(tooltip);
       markerLayer.append(button);
@@ -158,20 +172,24 @@ function createMap(canvas, countries) {
   }
 
   let cities = recentCities();
+  /* Refresh geographic markers when local or cross-tab history changes. */
   placeStore.subscribe(() => {
     cities = recentCities();
     if (frame) draw();
   });
 
+  /* Project visible cities and place labels without displacing their geographic dots. */
   function drawCities() {
     const size = canvas.width;
     const radius = size * 0.462;
     const scale = size / canvas.clientWidth;
     const visibleCities = selectedCity
       ? [{ ...selectedCity, featured: true }]
+      /* Emphasize the most recently searched overview location. */
       : cities.map((city, index) => ({ ...city, featured: index === 0 }));
     const visibleKeys = new Set();
     const visibleLabels = new Set();
+    /* Cull back-facing cities and project the remaining coordinates onto the globe. */
     const projectedCities = visibleCities.flatMap(city => {
       const latitude = city.latitude * rad;
       const delta = city.longitude * rad - camera.longitude;
@@ -185,13 +203,17 @@ function createMap(canvas, countries) {
     });
     // Geographic dots never move for collision handling; only labels do.
     // Reserve every dot before placing labels, including later cities in the list.
+    /* Reserve space around every dot before attempting label placement. */
     const occupied = projectedCities.map(({ px, py }) => ({
       left: px / scale - 14, right: px / scale + 14,
       top: py / scale - 14, bottom: py / scale + 14,
     }));
+    /* Reject label positions that collide with reserved marker or label space. */
+    /* Include a small gap when comparing a candidate against an occupied rectangle. */
     const overlaps = (box) => occupied.some(other =>
       box.left < other.right + 6 && box.right > other.left - 6 &&
       box.top < other.bottom + 6 && box.bottom > other.top - 6);
+    /* Search outward for a label position that fits inside the canvas without collisions. */
     function findSpace(width, height, left, top) {
       const limit = canvas.clientWidth;
       for (let ring = 0; ring <= Math.ceil(limit / 12); ring++) {
@@ -251,6 +273,7 @@ function createMap(canvas, countries) {
     for (const [key, button] of markerButtons) {
       button.hidden = !visibleKeys.has(key);
       markerTooltips.get(key).hidden = !visibleLabels.has(key);
+      /* Keep DOM markers only while their coordinate key still belongs to the displayed cities. */
       if (!visibleCities.some(city => placeStore.locationKey(city) === key)) {
         button.remove();
         markerTooltips.get(key).remove();
@@ -260,6 +283,7 @@ function createMap(canvas, countries) {
     }
   }
 
+  /* Shade the sampled map texture on a sphere and paint its rim and city markers. */
   function draw() {
     const { longitude, latitude, zoom } = camera;
     const sinLat = Math.sin(latitude);
@@ -331,6 +355,7 @@ function createMap(canvas, countries) {
     }
   }
 
+  /* Move the camera along the shortest longitude path, honoring reduced motion. */
   function focus(target) {
     cancelAnimationFrame(animation);
     animation = 0;
@@ -346,6 +371,7 @@ function createMap(canvas, countries) {
       Math.cos(target.longitude - start.longitude),
     );
     let started;
+    /* Interpolate one camera frame and release animation ownership on arrival. */
     function step(now) {
       started ??= now;
       const progress = Math.min(1, (now - started) / 1050);
@@ -365,6 +391,7 @@ function createMap(canvas, countries) {
     animation = requestAnimationFrame(step);
   }
 
+  /* Build the closer camera target used for country inspection. */
   function countryView(country) {
     return {
       longitude: country.longitude * rad,
@@ -373,6 +400,7 @@ function createMap(canvas, countries) {
     };
   }
 
+  /* Apply country highlighting and switch between inspection and overview cameras. */
   function selectCountry(country) {
     selected = country;
     selectedCity = null;
@@ -386,6 +414,7 @@ function createMap(canvas, countries) {
     focus(selected ? countryView(selected) : overview);
   }
 
+  /* Focus a city while clearing country highlights and overview-marker interaction state. */
   function selectCity(city) {
     interactingWithMarker = false;
     selected = null;
@@ -395,6 +424,7 @@ function createMap(canvas, countries) {
     focus({ longitude: city.longitude * rad, latitude: city.latitude * rad, zoom: 1 });
   }
 
+  /* Restart the selected country's camera journey from the overview. */
   function replayFocus() {
     if (!selected) return;
     camera = { ...overview };
@@ -404,14 +434,17 @@ function createMap(canvas, countries) {
   let drag = null;
   let dragFrame = 0;
 
+  /* Coalesce rapid drag or keyboard updates into a single pending repaint. */
   function scheduleDraw() {
     if (dragFrame) return;
+    /* Release the queued repaint flag before rendering the latest camera state. */
     dragFrame = requestAnimationFrame(() => {
       dragFrame = 0;
       draw();
     });
   }
 
+  /* Start a captured drag only for a primary pointer inside the globe's visible disk. */
   canvas.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || drag) return;
     const bounds = canvas.getBoundingClientRect();
@@ -426,6 +459,7 @@ function createMap(canvas, countries) {
     canvas.focus({ preventScroll: true });
   });
 
+  /* Translate the captured pointer's displacement into clamped geographic rotation. */
   canvas.addEventListener("pointermove", (event) => {
     if (!drag || drag.id !== event.pointerId) return;
     const sensitivity = Math.PI / (canvas.clientWidth * .75 * camera.zoom);
@@ -435,6 +469,7 @@ function createMap(canvas, countries) {
     scheduleDraw();
   });
 
+  /* Finish captured drags and defer automatic rotation for five seconds. */
   function endDrag(event) {
     if (!drag || drag.id !== event.pointerId) return;
     drag = null;
@@ -446,6 +481,7 @@ function createMap(canvas, countries) {
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
   canvas.addEventListener("lostpointercapture", endDrag);
+  /* Provide keyboard rotation with the same idle delay as pointer manipulation. */
   canvas.addEventListener("keydown", (event) => {
     const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
     const direction = directions[event.key];
@@ -463,6 +499,7 @@ function createMap(canvas, countries) {
   let lastIdleTime = 0;
   let idleResumeAt = 0;
 
+  /* Advance overview rotation at a capped frame rate while respecting interaction pauses. */
   function rotateIdle(now) {
     idleFrame = requestAnimationFrame(rotateIdle);
     if (!lastIdleTime) lastIdleTime = now;
@@ -476,6 +513,7 @@ function createMap(canvas, countries) {
     draw();
   }
 
+  /* Suspend idle rendering in hidden tabs or when reduced motion is requested. */
   function updateIdleRotation() {
     cancelAnimationFrame(idleFrame);
     lastIdleTime = 0;
@@ -497,6 +535,7 @@ function createMap(canvas, countries) {
 }
 
 const countries = getGeography().map(
+  /* Give positional geography records named fields for rendering and country lookup. */
   ([
     id,
     name,
